@@ -1,0 +1,22 @@
+.coupon-card {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.coupon-amount {
+  min-width: 152rpx;
+  height: 152rpx;
+  border-radius: 24rpx;
+  background: rgba(0, 210, 138, 0.14);
+  color: #00d28a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  font-weight: 700;
+}
+
+.coupon-main {
+  flex: 1;
+}

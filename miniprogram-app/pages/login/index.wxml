@@ -1,0 +1,24 @@
+<view class="container login-page">
+  <view class="card card-hero login-hero">
+    <view class="eyebrow">校园跑腿</view>
+    <view class="headline mt-16">微信一键登录</view>
+    <view class="section-desc mt-16">点击按钮后将一次性获取你的微信头像与昵称，并完成登录。</view>
+  </view>
+
+  <view class="card login-form-card">
+    <view class="row-between login-form-head">
+      <view>
+        <view class="section-title">授权后自动登录</view>
+        <view class="section-desc">无需手动填写资料，授权完成立即进入首页。</view>
+      </view>
+      <view class="surface-chip">快捷</view>
+    </view>
+
+    <view wx:if="{{errorMessage}}" class="login-error mt-24">{{errorMessage}}</view>
+
+    <view class="login-actions mt-32">
+      <van-button custom-class="v-btn-primary login-main-btn" loading="{{loading}}" bind:click="handleQuickLogin">微信一键登录</van-button>
+      <van-button custom-class="v-btn-primary login-main-btn" bind:click="handleCancel">暂不登录</van-button>
+    </view>
+  </view>
+</view>

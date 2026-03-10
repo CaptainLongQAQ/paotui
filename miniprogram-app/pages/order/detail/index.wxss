@@ -1,0 +1,41 @@
+@import "../../../styles/vant-theme.wxss";
+
+ .detail-page {
+  padding-bottom: 184rpx;
+}
+
+.detail-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16rpx;
+}
+
+.detail-actions--single {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.detail-actions--single .van-button {
+  width: 48% !important;
+  min-width: 240rpx;
+}
+
+.detail-cancel-fab {
+  position: fixed;
+  right: 24rpx;
+  bottom: 24rpx;
+  z-index: 12;
+}
+
+.detail-cancel-btn {
+  min-width: 228rpx;
+}
+
+.detail-head {
+  align-items: flex-start;
+}
+
+.detail-value {
+  max-width: 420rpx;
+  text-align: right;
+}

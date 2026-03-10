@@ -1,0 +1,19 @@
+<view class="container stack">
+  <block wx:if="{{list.length}}">
+    <block wx:for="{{list}}" wx:key="id">
+      <view class="card coupon-card">
+        <view class="coupon-amount">¥{{item.amount}}</view>
+        <view class="coupon-main">
+          <view class="section-title">{{item.title}}</view>
+          <view class="section-desc">满 ¥{{item.threshold}} 可用 · 状态：{{item.status}}</view>
+          <view class="section-desc">有效期至 {{item.expireTime}}</view>
+        </view>
+      </view>
+    </block>
+  </block>
+
+  <view wx:else class="card empty-card">
+    <view class="empty-title">暂无优惠券</view>
+    <view class="empty-desc">平台发放的新用户券和活动券会展示在这里。</view>
+  </view>
+</view>

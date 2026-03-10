@@ -1,0 +1,149 @@
+.v-panel {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-radius: 28rpx !important;
+  overflow: hidden;
+  border: 1rpx solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 18rpx 44rpx rgba(0, 0, 0, 0.22) !important;
+}
+
+.v-panel + .v-panel {
+  margin-top: 24rpx;
+}
+
+.v-cell,
+.v-field {
+  background: transparent !important;
+  color: #f7f3eb !important;
+  padding: 24rpx 28rpx !important;
+}
+
+.v-cell + .v-cell,
+.v-field + .v-field {
+  border-top: 1rpx solid rgba(255, 255, 255, 0.06);
+}
+
+.v-cell-title,
+.v-field-label {
+  color: #f7f3eb !important;
+  font-size: 28rpx !important;
+  font-weight: 600 !important;
+}
+
+.v-cell-label {
+  color: #a39b8f !important;
+  font-size: 24rpx !important;
+  line-height: 1.6 !important;
+  margin-top: 8rpx !important;
+}
+
+.v-field-input,
+.v-cell-value,
+.v-field__control,
+.van-field__control,
+.van-field__body input,
+.van-field__body textarea {
+  color: #ffffff !important;
+  font-size: 28rpx !important;
+}
+
+.v-field__placeholder {
+  color: #7f786d !important;
+}
+
+.v-btn-primary {
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 20rpx !important;
+  background: linear-gradient(135deg, #19c37d 0%, #0d8b5a 100%) !important;
+  color: #09130f !important;
+  font-weight: 700 !important;
+  min-height: 92rpx !important;
+  padding: 0 32rpx !important;
+  font-size: 28rpx !important;
+  box-shadow: 0 14rpx 32rpx rgba(25, 195, 125, 0.24) !important;
+}
+
+.v-btn-primary.van-button--disabled,
+.v-btn-light.van-button--disabled,
+.v-btn-ghost.van-button--disabled,
+.v-btn-danger.van-button--disabled {
+  opacity: 0.45 !important;
+}
+
+.v-btn-light {
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 20rpx !important;
+  background: #f7f3eb !important;
+  color: #111311 !important;
+  font-weight: 700 !important;
+  min-height: 92rpx !important;
+  padding: 0 32rpx !important;
+  font-size: 28rpx !important;
+}
+
+.v-btn-ghost,
+.v-btn-secondary {
+  margin: 0 !important;
+  border-radius: 20rpx !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.12) !important;
+  color: #f7f3eb !important;
+  font-weight: 600 !important;
+  min-height: 92rpx !important;
+  padding: 0 32rpx !important;
+  font-size: 28rpx !important;
+}
+
+.v-btn-danger {
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 20rpx !important;
+  background: #d44d3a !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  min-height: 92rpx !important;
+  padding: 0 32rpx !important;
+  font-size: 28rpx !important;
+}
+
+.v-btn-small {
+  min-height: 68rpx !important;
+  border-radius: 16rpx !important;
+  padding: 0 22rpx !important;
+  font-size: 24rpx !important;
+}
+
+.v-tag {
+  border: none !important;
+  background: rgba(25, 195, 125, 0.12) !important;
+  color: #78e5b4 !important;
+  font-size: 22rpx !important;
+  padding: 6rpx 16rpx !important;
+  border-radius: 999rpx !important;
+  font-weight: 600 !important;
+}
+
+.v-tag-warn {
+  border: none !important;
+  background: rgba(184, 137, 69, 0.16) !important;
+  color: #ddb46b !important;
+  font-size: 22rpx !important;
+  padding: 6rpx 16rpx !important;
+  border-radius: 999rpx !important;
+  font-weight: 600 !important;
+}
+
+.v-empty {
+  padding: 28rpx 0 !important;
+  background: transparent !important;
+}
+
+.v-empty .van-empty__description,
+.v-empty__description {
+  color: #948d82 !important;
+  font-size: 24rpx !important;
+}

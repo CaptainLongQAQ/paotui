@@ -1,0 +1,253 @@
+/* =========================================
+   1. 全局变量 & 基础重置 (Variables & Reset)
+========================================= */
+page {
+  /* 核心色彩系统 */
+  --bg-dark: #141414;        /* 主背景色：深黑 */
+  --bg-card: #202020;        /* 卡片/输入框背景色：次黑 */
+  --bg-card-hover: #2A2A2A;  /* 卡片悬浮/点击色 */
+  --theme-green: #00D28A;    /* 品牌主色调：薄荷绿 */
+  --theme-green-dark: #00B377; /* 品牌主色调：深绿（用于渐变或点击态） */
+  --theme-red: #FF4D4F;      /* 警示/支出颜色 */
+  
+  /* 文本色彩系统 */
+  --text-main: #FFFFFF;      /* 主标题/正文 */
+  --text-muted: #888888;     /* 副标题/提示/未选中状态 */
+  --text-dark: #141414;      /* 反色文本（如绿色按钮上的文字） */
+
+  /* 圆角 & 间距 */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 50px;
+  
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+
+  /* 基础设置 */
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, sans-serif;
+  box-sizing: border-box;
+  font-size: 14px;
+}
+
+view, text, scroll-view, image {
+  box-sizing: border-box;
+}
+
+/* =========================================
+   2. 排版系统 (Typography)
+========================================= */
+.text-h1 {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.text-h2 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.text-h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.text-body {
+  font-size: 14px;
+  color: var(--text-main);
+}
+.text-caption {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.text-green {
+  color: var(--theme-green);
+}
+.text-red {
+  color: var(--theme-red);
+}
+
+/* =========================================
+   3. 按钮系统 (Buttons)
+========================================= */
+/* 基础按钮容器 */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  transition: opacity 0.2s ease;
+}
+.btn:active {
+  opacity: 0.8;
+}
+
+/* 主要按钮 (大面积绿色) */
+.btn-primary {
+  background-color: var(--theme-green);
+  color: var(--text-dark);
+  height: 48px;
+  width: 100%;
+  font-size: 16px;
+}
+
+/* 次要/胶囊按钮 (如：+制定计划，+45分钟) */
+.btn-sm {
+  background-color: var(--theme-green);
+  color: var(--text-dark);
+  padding: 6px 16px;
+  font-size: 12px;
+}
+.btn-sm-dark {
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  padding: 6px 16px;
+  font-size: 12px;
+}
+
+/* 圆形按钮 (如返回按钮、设置按钮) */
+.btn-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* =========================================
+   4. 输入框与表单 (Inputs & Forms)
+========================================= */
+.form-group {
+  margin-bottom: var(--spacing-lg);
+}
+.form-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: var(--spacing-sm);
+  display: block;
+}
+.input-box {
+  background-color: var(--bg-card);
+  border-radius: var(--radius-md);
+  height: 52px;
+  padding: 0 var(--spacing-md);
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.input-box input {
+  flex: 1;
+  color: var(--text-main);
+  font-size: 14px;
+}
+.input-placeholder {
+  color: var(--text-muted);
+}
+
+/* =========================================
+   5. 卡片布局 (Cards)
+========================================= */
+/* 基础深色卡片 */
+.card {
+  background-color: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  overflow: hidden;
+}
+
+/* 渐变色卡片 (如钱包余额卡片、首页Banner) */
+.card-gradient {
+  background: linear-gradient(135deg, var(--theme-green), var(--theme-green-dark));
+  border-radius: var(--radius-md);
+  padding: var(--spacing-lg);
+  color: var(--text-dark);
+}
+/* 钱包页特殊的紫红渐变 */
+.card-gradient-purple {
+  background: linear-gradient(135deg, #B24592, #F15F79);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-lg);
+  color: var(--text-main);
+}
+
+/* =========================================
+   6. 列表与动态 (Lists & Feeds)
+========================================= */
+/* 标准列表项 (如聊天列表、钱包账单列表) */
+.list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-md) 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.list-item:last-child {
+  border-bottom: none;
+}
+.list-item-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 头像系统 */
+.avatar-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.avatar-md {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+.avatar-lg {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+}
+/* 带绿色边框的头像 (如动态页顶部状态) */
+.avatar-bordered {
+  border: 2px solid var(--theme-green);
+  padding: 2px;
+}
+
+/* =========================================
+   7. 标签与徽章 (Tags & Badges)
+========================================= */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  background-color: rgba(0, 210, 138, 0.1); /* 10%透明度的绿色 */
+  color: var(--theme-green);
+  border-radius: var(--radius-pill);
+  font-size: 10px;
+  font-weight: 600;
+}
+.badge-dot {
+  width: 8px;
+  height: 8px;
+  background-color: var(--theme-green);
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* =========================================
+   8. 通用布局辅助工具 (Utility Classes)
+========================================= */
+.flex-row { display: flex; flex-direction: row; }
+.flex-col { display: flex; flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+.gap-sm { gap: var(--spacing-sm); }
+.gap-md { gap: var(--spacing-md); }
+.mt-sm { margin-top: var(--spacing-sm); }
+.mb-lg { margin-bottom: var(--spacing-lg); }
+.w-full { width: 100%; }

@@ -1,0 +1,66 @@
+{
+  "pages": [
+    "pages/login/index",
+    "pages/home/index",
+    "pages/order/list/index",
+    "pages/runner/entry/index",
+    "pages/profile/index",
+    "pages/order/create/index",
+    "pages/order/pay/index",
+    "pages/order/detail/index",
+    "pages/address/list/index",
+    "pages/address/form/index",
+    "pages/coupon/index",
+    "pages/message/index",
+    "pages/profile/edit/index",
+    "pages/comment/form/index",
+    "pages/complaint/form/index",
+    "pages/runner/apply/index",
+    "pages/runner/hall/index",
+    "pages/runner/order-list/index",
+    "pages/runner/order-detail/index",
+    "pages/runner/income/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "校园跑腿",
+    "navigationBarBackgroundColor": "#111311",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#111311",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#7E857C",
+    "selectedColor": "#19C37D",
+    "backgroundColor": "#111311",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "assets/tabbar/home.png",
+        "selectedIconPath": "assets/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/order/list/index",
+        "text": "订单",
+        "iconPath": "assets/tabbar/order.png",
+        "selectedIconPath": "assets/tabbar/order-active.png"
+      },
+      {
+        "pagePath": "pages/runner/entry/index",
+        "text": "跑腿",
+        "iconPath": "assets/tabbar/runner.png",
+        "selectedIconPath": "assets/tabbar/runner-active.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "assets/tabbar/profile.png",
+        "selectedIconPath": "assets/tabbar/profile-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

@@ -1,0 +1,32 @@
+<view class="container stack" wx:if="{{detail}}">
+  <view class="card hero-card">
+    <view class="section-title">确认支付</view>
+    <view class="price-strong mt-24">¥{{detail.payAmountText}}</view>
+    <view class="section-desc">{{detail.title}}</view>
+    <view class="summary-row mt-24"><text class="muted">送达地址</text><text>{{detail.deliveryAddress}}</text></view>
+    <view class="summary-row"><text class="muted">订单状态</text><text>{{detail.statusText}}</text></view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">支付方式</view>
+    <view class="pay-channel {{payChannel === 'wechat' ? 'pay-channel--active' : ''}} mt-24" data-channel="wechat" bindtap="handleSelectChannel">
+      <view class="pay-channel__copy">
+        <view class="section-title" style="font-size: 28rpx;">微信支付</view>
+        <view class="section-desc">默认推荐，演示环境可直接完成支付</view>
+      </view>
+      <van-tag custom-class="v-tag">推荐</van-tag>
+    </view>
+    <view class="pay-channel {{payChannel === 'balance' ? 'pay-channel--active' : ''}} mt-16" data-channel="balance" bindtap="handleSelectChannel">
+      <view class="pay-channel__copy">
+        <view class="section-title" style="font-size: 28rpx;">余额支付</view>
+        <view class="section-desc">用于模拟不同支付渠道</view>
+      </view>
+      <van-tag custom-class="v-tag-warn">演示</van-tag>
+    </view>
+  </view>
+
+  <view class="pay-actions">
+    <van-button custom-class="v-btn-danger" bind:click="handleCancel">取消未支付订单</van-button>
+    <van-button custom-class="v-btn-primary" bind:click="handlePay">立即支付</van-button>
+  </view>
+</view>

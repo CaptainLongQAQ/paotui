@@ -1,0 +1,16 @@
+<view class="container stack">
+  <view class="card">
+    <view class="section-title">服务评价</view>
+    <view class="section-desc">分享本次配送体验，帮助平台持续优化服务。</view>
+    <view class="score-row mt-24">
+      <block wx:for="{{scores}}" wx:key="*this">
+        <text class="score-item {{form.score >= item ? 'score-active' : ''}}" data-score="{{item}}" bindtap="handleScore">★</text>
+      </block>
+    </view>
+    <view class="form-item mt-24">
+      <view class="form-label">评价内容</view>
+      <textarea class="form-textarea" value="{{form.content}}" bindinput="handleInput" placeholder="例如：送达很快、沟通清晰、态度很好" />
+    </view>
+    <button class="primary-btn" bindtap="handleSubmit">提交评价</button>
+  </view>
+</view>

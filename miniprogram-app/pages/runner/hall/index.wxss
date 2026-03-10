@@ -1,0 +1,10 @@
+.hall-order-card__head {
+  align-items: flex-start;
+}
+
+.hall-order-card__value {
+  max-width: 420rpx;
+  text-align: right;
+  color: var(--text-primary);
+  line-height: 1.6;
+}

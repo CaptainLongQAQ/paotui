@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "skills": {
+    "context7": {
+      "source": "am-will/codex-skills",
+      "sourceType": "github",
+      "computedHash": "7b283ddb83d3d017e8b4189b79ee368482095bd9a8b9deae4fbcc774bf05cc2e"
+    },
+    "web-design-guidelines": {
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github",
+      "computedHash": "d8e7d3afe37dcc8a97b99ffb5afdb4d0919ae0092ea8b68f44eb201f035e33ac"
+    }
+  }
+}

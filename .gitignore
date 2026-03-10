@@ -1,0 +1,14 @@
+﻿# Logs
+*.log
+
+# Java
+admin-server/target/
+
+# Node
+admin-web/node_modules/
+admin-web/dist/
+
+# IDE
+.idea/
+.vscode/
+*.iml

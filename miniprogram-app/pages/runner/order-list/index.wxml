@@ -1,0 +1,20 @@
+<view class="container stack">
+  <block wx:if="{{list.length}}">
+    <block wx:for="{{list}}" wx:key="id">
+      <view class="card" data-id="{{item.id}}" bindtap="handleDetail">
+        <view class="row-between">
+          <view class="section-title" style="font-size: 30rpx;">{{item.title}}</view>
+          <view class="tag">{{item.statusText}}</view>
+        </view>
+        <view class="summary-row mt-24"><text class="muted">送达地址</text><text>{{item.deliveryAddress}}</text></view>
+        <view class="summary-row"><text class="muted">接单收益</text><text class="price-strong">¥{{item.runnerIncomeText}}</text></view>
+        <view class="summary-row"><text class="muted">创建时间</text><text>{{item.createdTimeText}}</text></view>
+      </view>
+    </block>
+  </block>
+
+  <view wx:else class="card empty-card">
+    <view class="empty-title">还没有已接订单</view>
+    <view class="empty-desc">去抢单大厅接第一单，完成后这里会展示履约记录。</view>
+  </view>
+</view>

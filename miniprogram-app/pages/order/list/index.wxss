@@ -1,0 +1,63 @@
+@import "../../../styles/vant-theme.wxss";
+
+.order-list-hero__head {
+  align-items: flex-start;
+}
+
+.filter-scroll {
+  white-space: nowrap;
+}
+
+.filter-scroll--compact {
+  margin-top: -4rpx;
+}
+
+.pill-row {
+  display: inline-flex;
+  gap: 14rpx;
+  padding: 4rpx 0 2rpx;
+}
+
+.pill {
+  min-height: 64rpx;
+  padding: 0 26rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+  font-size: 24rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pill--soft {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.pill--active {
+  background: rgba(25, 195, 125, 0.14);
+  border-color: rgba(25, 195, 125, 0.24);
+  color: #78e5b4;
+  font-weight: 600;
+}
+
+.order-card__head {
+  align-items: flex-start;
+}
+
+.order-card__value {
+  max-width: 420rpx;
+  text-align: right;
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+.order-action-btn {
+  width: 100%;
+  min-height: 92rpx !important;
+  border-radius: 20rpx !important;
+  font-size: 28rpx !important;
+  box-sizing: border-box;
+  overflow: hidden;
+}

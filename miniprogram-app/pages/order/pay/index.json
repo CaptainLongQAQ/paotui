@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "确认支付",
+  "usingComponents": {
+    "van-button": "/miniprogram_npm/@vant/weapp/button/index",
+    "van-tag": "/miniprogram_npm/@vant/weapp/tag/index"
+  }
+}

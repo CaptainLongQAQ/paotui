@@ -1,0 +1,13 @@
+.score-row {
+  display: flex;
+  gap: 12rpx;
+}
+
+.score-item {
+  font-size: 56rpx;
+  color: #d7d1c5;
+}
+
+.score-active {
+  color: #00d28a;
+}

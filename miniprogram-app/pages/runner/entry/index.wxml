@@ -1,0 +1,72 @@
+<view class="container stack runner-entry-page">
+  <view class="card card-hero runner-hero">
+    <view class="row-between runner-hero__head">
+      <view>
+        <view class="eyebrow">跑腿员中心</view>
+        <view class="headline mt-16">跑腿工作台</view>
+        <view class="section-desc mt-16">接单、履约与收益统一管理</view>
+      </view>
+      <van-tag custom-class="{{status === 'APPROVED' ? 'v-tag' : 'v-tag-warn'}}">{{statusText}}</van-tag>
+    </view>
+    <view class="metric-grid mt-24">
+      <view class="metric-card">
+        <view class="metric-label">累计收益</view>
+        <view class="metric-value">¥{{overview.totalIncomeText}}</view>
+      </view>
+      <view class="metric-card">
+        <view class="metric-label">可提现</view>
+        <view class="metric-value">¥{{overview.withdrawableText}}</view>
+      </view>
+      <view class="metric-card">
+        <view class="metric-label">已接订单</view>
+        <view class="metric-value">{{overview.orderCount}}</view>
+      </view>
+    </view>
+  </view>
+
+  <block wx:if="{{status === 'APPROVED'}}">
+    <view class="card">
+      <view class="row-between">
+        <view>
+          <view class="section-title">接单状态</view>
+          <view class="section-desc">开启后可在抢单大厅接收新订单</view>
+        </view>
+        <van-switch checked="{{serviceStatus === 'ON'}}" bind:change="handleToggle" active-color="#19c37d" inactive-color="#3b3f3b" custom-class="v-switch" />
+      </view>
+    </view>
+
+    <view class="runner-nav-grid">
+      <view class="runner-nav-card" data-url="/pages/runner/hall/index" bindtap="handleGo">
+        <view class="runner-nav-card__icon">厅</view>
+        <view class="section-title runner-nav-card__title">抢单大厅</view>
+        <view class="caption">浏览并抢待接订单</view>
+      </view>
+      <view class="runner-nav-card" data-url="/pages/runner/order-list/index" bindtap="handleGo">
+        <view class="runner-nav-card__icon">单</view>
+        <view class="section-title runner-nav-card__title">我的订单</view>
+        <view class="caption">查看已接订单与处理进度</view>
+      </view>
+      <view class="runner-nav-card" data-url="/pages/runner/income/index" bindtap="handleGo">
+        <view class="runner-nav-card__icon">收</view>
+        <view class="section-title runner-nav-card__title">收益中心</view>
+        <view class="caption">管理可提现与冻结金额</view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{status === 'PENDING'}}">
+    <view class="card">
+      <view class="section-title">申请审核中</view>
+      <view class="section-desc mt-16">请耐心等待审核结果</view>
+      <van-button custom-class="v-btn-ghost mt-24" bind:click="fetchData">刷新状态</van-button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="card">
+      <view class="section-title">申请成为跑腿员</view>
+      <view class="section-desc mt-16">提交资料后即可申请跑腿员身份</view>
+      <van-button custom-class="v-btn-primary mt-24" data-url="/pages/runner/apply/index" bind:click="handleGo">前往申请</van-button>
+    </view>
+  </block>
+</view>

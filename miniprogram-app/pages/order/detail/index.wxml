@@ -1,0 +1,47 @@
+<view class="container stack detail-page" wx:if="{{detail}}">
+  <view class="card hero-card">
+    <view class="row-between detail-head">
+      <view>
+        <view class="section-title">{{detail.title}}</view>
+        <view class="section-desc">订单号：{{detail.orderNo}}</view>
+      </view>
+      <van-tag custom-class="{{detail.status === 'WAIT_PAY' ? 'v-tag-warn' : 'v-tag'}}">{{detail.statusText}}</van-tag>
+    </view>
+    <view class="price-strong mt-24">¥{{detail.payAmountText}}</view>
+    <view class="section-desc">预计时间：{{detail.expectTimeText || '系统派单后更新'}}</view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">订单信息</view>
+    <view class="summary-row mt-24"><text class="muted">服务类型</text><text>{{detail.serviceTypeName}}</text></view>
+    <view class="summary-row"><text class="muted">取件地址</text><text class="detail-value">{{detail.pickupAddress}}</text></view>
+    <view class="summary-row"><text class="muted">送达地址</text><text class="detail-value">{{detail.deliveryAddress}}</text></view>
+    <view class="summary-row"><text class="muted">备注说明</text><text class="detail-value">{{detail.remark || '无'}}</text></view>
+    <view class="summary-row"><text class="muted">下单时间</text><text>{{detail.createdTimeText}}</text></view>
+    <view class="summary-row" wx:if="{{detail.runnerName}}"><text class="muted">跑腿员</text><text>{{detail.runnerName}} {{detail.runnerPhone}}</text></view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">订单轨迹</view>
+    <block wx:if="{{logs.length}}">
+      <block wx:for="{{logs}}" wx:key="id">
+        <view class="timeline-item">
+          <view class="timeline-item-title">{{item.title}}</view>
+          <view class="section-desc">{{item.timeText}}</view>
+        </view>
+      </block>
+    </block>
+    <van-empty wx:else image="search" description="订单状态变化后会同步记录在这里。" custom-class="v-empty mt-24" />
+  </view>
+
+  <view class="detail-actions {{detail.status === 'WAIT_PAY' || detail.status === 'IN_PROGRESS' ? 'detail-actions--single' : ''}}" wx:if="{{detail.status === 'WAIT_PAY' || detail.status === 'WAIT_CONFIRM' || detail.status === 'FINISHED' || detail.status === 'IN_PROGRESS'}}">
+    <van-button wx:if="{{detail.status === 'WAIT_PAY'}}" custom-class="v-btn-primary" bind:click="handlePay">立即支付</van-button>
+    <van-button wx:if="{{detail.status === 'WAIT_CONFIRM'}}" custom-class="v-btn-primary" bind:click="handleConfirm">确认完成</van-button>
+    <van-button wx:if="{{detail.status === 'FINISHED'}}" custom-class="v-btn-ghost" bind:click="handleComment">服务评价</van-button>
+    <van-button wx:if="{{detail.status === 'FINISHED' || detail.status === 'IN_PROGRESS' || detail.status === 'WAIT_CONFIRM'}}" custom-class="v-btn-danger" bind:click="handleComplaint">售后投诉</van-button>
+  </view>
+
+  <view wx:if="{{detail.status === 'WAIT_PAY' || detail.status === 'WAIT_ACCEPT'}}" class="detail-cancel-fab">
+    <van-button custom-class="v-btn-danger detail-cancel-btn" bind:click="handleCancel">取消订单</van-button>
+  </view>
+</view>

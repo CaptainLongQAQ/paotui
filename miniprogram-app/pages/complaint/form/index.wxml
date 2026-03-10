@@ -1,0 +1,11 @@
+<view class="container stack">
+  <view class="card">
+    <view class="section-title">售后投诉</view>
+    <view class="section-desc">请尽量描述清楚问题，方便平台快速判断和处理。</view>
+    <view class="form-item mt-24">
+      <view class="form-label">问题说明</view>
+      <textarea class="form-textarea" value="{{reason}}" bindinput="handleInput" placeholder="例如：配送超时、联系不上、货物损坏等" />
+    </view>
+    <button class="danger-btn" bindtap="handleSubmit">提交投诉</button>
+  </view>
+</view>

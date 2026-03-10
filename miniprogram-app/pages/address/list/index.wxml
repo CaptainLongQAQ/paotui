@@ -1,0 +1,28 @@
+<view class="container stack">
+  <button class="primary-btn" bindtap="handleCreate">新增地址</button>
+
+  <block wx:if="{{list.length}}">
+    <block wx:for="{{list}}" wx:key="id">
+      <view class="card">
+        <view class="row-between">
+          <view>
+            <view class="section-title" style="font-size: 30rpx;">{{item.name}} {{item.phone}}</view>
+            <view class="section-desc">{{item.building}} {{item.detail}}</view>
+          </view>
+          <text wx:if="{{item.isDefault}}" class="tag">默认地址</text>
+        </view>
+        <view class="summary-row mt-24"><text class="muted">地址标签</text><text>{{item.tag || '未设置'}}</text></view>
+        <view class="order-actions mt-24">
+          <button class="ghost-btn mini-btn" size="mini" data-id="{{item.id}}" bindtap="handleEdit">编辑</button>
+          <button class="secondary-btn mini-btn" size="mini" data-id="{{item.id}}" bindtap="handleDefault">设为默认</button>
+          <button class="danger-btn mini-btn" size="mini" data-id="{{item.id}}" bindtap="handleDelete">删除</button>
+        </view>
+      </view>
+    </block>
+  </block>
+
+  <view wx:else class="card empty-card">
+    <view class="empty-title">还没有常用地址</view>
+    <view class="empty-desc">先添加宿舍或教学楼地址，下单会更方便。</view>
+  </view>
+</view>

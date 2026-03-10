@@ -1,0 +1,89 @@
+<view class="container stack income-page">
+  <view class="card hero-card income-hero">
+    <van-tag custom-class="v-tag">资金详情</van-tag>
+    <view class="headline mt-16">跑腿收益总览</view>
+    <view class="section-desc">可提现金额仅统计已完成满 7 天且无售后异常的订单收益，未满足条件的收益会继续计入冻结金额。</view>
+    <view class="income-highlight mt-24">
+      <view class="metric-label">累计总收益</view>
+      <view class="income-highlight__value">¥{{overview.totalIncomeText}}</view>
+      <view class="section-desc">今日收益 ¥{{overview.todayIncomeText}}</view>
+    </view>
+  </view>
+
+  <view class="metric-grid income-metrics">
+    <view class="metric-card income-metric-card">
+      <view class="metric-label">可提现金额</view>
+      <view class="metric-value income-metric-value">¥{{overview.withdrawableText}}</view>
+      <view class="section-desc">当前可申请提现的余额</view>
+    </view>
+    <view class="metric-card income-metric-card">
+      <view class="metric-label">冻结金额</view>
+      <view class="metric-value income-metric-value">¥{{overview.frozenAmountText}}</view>
+      <view class="section-desc">订单未满 7 天或售后处理中</view>
+    </view>
+    <view class="metric-card income-metric-card">
+      <view class="metric-label">已提现金额</view>
+      <view class="metric-value income-metric-value">¥{{overview.withdrawnAmountText}}</view>
+      <view class="section-desc">历史累计到账总额</view>
+    </view>
+  </view>
+
+  <van-cell-group custom-class="v-panel">
+    <view class="withdraw-card">
+      <view class="row-between income-section-head">
+        <view>
+          <view class="section-title">申请提现</view>
+          <view class="section-desc">最低提现 ¥{{overview.minWithdrawAmountText}}，提交后进入人工审核。</view>
+        </view>
+        <van-tag custom-class="v-tag">微信零钱</van-tag>
+      </view>
+
+      <van-field
+        label="提现金额"
+        type="digit"
+        value="{{withdrawAmount}}"
+        bind:input="handleWithdrawInput"
+        placeholder="最多可提 ¥{{overview.withdrawableText}}"
+        custom-class="v-field withdraw-field mt-24"
+        label-class="v-field-label"
+        input-class="v-field-input"
+      />
+
+      <view class="withdraw-tips">
+        <view class="section-desc">到账账户默认使用当前微信身份，申请后可在财务后台审核。</view>
+        <view wx:if="{{hasPendingWithdraw}}" class="section-desc">当前有 ¥{{overview.pendingWithdrawAmountText}} 的提现申请审核中。</view>
+      </view>
+
+      <view class="withdraw-actions">
+        <van-button custom-class="v-btn-ghost withdraw-btn withdraw-btn--all" bind:click="handleWithdrawAll" disabled="{{!canWithdraw}}">全部提现</van-button>
+        <van-button custom-class="v-btn-primary withdraw-btn withdraw-btn--submit" bind:click="handleWithdraw" loading="{{submitting}}" disabled="{{!canWithdraw}}">申请提现</van-button>
+      </view>
+    </view>
+  </van-cell-group>
+
+  <view class="card">
+    <view class="row-between income-section-head">
+      <view>
+        <view class="section-title">资金明细</view>
+        <view class="section-desc">收入结算与提现记录按时间倒序展示。</view>
+      </view>
+      <van-tag custom-class="v-tag-warn">{{list.length}} 条记录</van-tag>
+    </view>
+
+    <block wx:if="{{list.length}}">
+      <block wx:for="{{list}}" wx:key="id">
+        <view class="line-item income-record">
+          <view class="row-between income-record__head">
+            <view class="income-record__copy">
+              <view class="section-title income-record__title">{{item.title}}</view>
+              <view class="section-desc">{{item.remark || '资金变动记录'}}</view>
+              <view class="section-desc">{{item.createdTimeText}}</view>
+            </view>
+            <view class="income-record__amount {{item.amount >= 0 ? 'price-strong' : 'danger'}}">{{item.amountSign}}¥{{item.amountText}}</view>
+          </view>
+        </view>
+      </block>
+    </block>
+    <van-empty wx:else image="search" description="完成订单后，收益和提现明细会显示在这里。" custom-class="v-empty mt-24" />
+  </view>
+</view>

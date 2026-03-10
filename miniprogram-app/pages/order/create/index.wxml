@@ -1,0 +1,74 @@
+<view class="container stack create-page">
+  <view class="card hero-card">
+    <van-tag custom-class="v-tag">{{meta.title}}</van-tag>
+    <view class="headline mt-16">填写任务信息</view>
+    <view class="section-desc">先填写地址和需求，系统会按照你填写的费用规则计算预估金额。</view>
+  </view>
+
+  <van-cell-group custom-class="v-panel">
+    <van-field label="{{meta.pickupLabel}}" value="{{form.pickupAddress}}" data-field="pickupAddress" bind:input="handleInput" placeholder="{{meta.pickupPlaceholder}}" custom-class="v-field" label-class="v-field-label" input-class="v-field-input" />
+    <van-field label="送达地址" value="{{form.deliveryAddress}}" data-field="deliveryAddress" bind:input="handleInput" placeholder="例如：3号宿舍楼 502" custom-class="v-field" label-class="v-field-label" input-class="v-field-input" />
+    <view class="create-helper">
+      <view class="create-helper__copy">
+        <view class="create-helper__title">常用地址</view>
+        <view class="section-desc">一键填充默认送达地址，减少重复输入。</view>
+      </view>
+      <van-button size="small" custom-class="v-btn-ghost v-btn-small" bind:click="handleUseDefaultAddress">使用默认地址</van-button>
+    </view>
+
+    <van-field wx:if="{{usePickupCodeField}}" label="{{meta.extraLabel}}" value="{{form.pickupCode}}" data-field="pickupCode" bind:input="handleInput" placeholder="{{meta.extraPlaceholder}}" custom-class="v-field" label-class="v-field-label" input-class="v-field-input" />
+    <van-field wx:if="{{showGoodsDescField}}" label="{{meta.extraLabel}}" type="textarea" autosize value="{{form.goodsDesc}}" data-field="goodsDesc" bind:input="handleInput" placeholder="{{meta.extraPlaceholder}}" custom-class="v-field" label-class="v-field-label" input-class="v-field-input" />
+    <van-field label="物品重量（kg）" type="digit" value="{{form.weight}}" data-field="weight" bind:input="handleInput" placeholder="超过 5kg 默认加收 2 元" custom-class="v-field" label-class="v-field-label" input-class="v-field-input" />
+    <van-field label="订单备注" type="textarea" autosize value="{{form.remark}}" data-field="remark" bind:input="handleInput" placeholder="例如：放宿舍门口、到了先打电话" custom-class="v-field" label-class="v-field-label" input-class="v-field-input" />
+  </van-cell-group>
+
+  <van-cell-group custom-class="v-panel">
+    <view class="toggle-row">
+      <view>
+        <view class="section-title toggle-title">加急配送</view>
+        <view class="section-desc">勾选后使用你填写的加急费用</view>
+      </view>
+      <van-switch checked="{{form.isUrgent}}" data-field="isUrgent" bind:change="handleToggle" active-color="#00D28A" inactive-color="#2A2A2A" custom-class="v-switch" />
+    </view>
+    <view class="toggle-row">
+      <view>
+        <view class="section-title toggle-title">夜间服务</view>
+        <view class="section-desc">勾选后默认加收 2 元</view>
+      </view>
+      <van-switch checked="{{form.isNight}}" data-field="isNight" bind:change="handleToggle" active-color="#00D28A" inactive-color="#2A2A2A" custom-class="v-switch" />
+    </view>
+    <van-cell title="优惠券" label="{{selectedCouponText}}" is-link custom-class="v-cell" title-class="v-cell-title" label-class="v-cell-label" bind:click="handleChooseCoupon" />
+  </van-cell-group>
+
+  <van-cell-group custom-class="v-panel">
+    <van-field label="基础费用（手动填写）" type="digit" value="{{form.baseFee}}" data-field="baseFee" bind:input="handleInput" placeholder="请输入基础费用" custom-class="v-field" label-class="v-field-label" input-class="v-field-input" />
+    <van-field wx:if="{{form.isUrgent}}" label="加急费用（手动填写）" type="digit" value="{{form.urgentFee}}" data-field="urgentFee" bind:input="handleInput" placeholder="开启加急后生效" custom-class="v-field" label-class="v-field-label" input-class="v-field-input" />
+  </van-cell-group>
+
+  <view class="card fee-card">
+    <view class="row-between fee-card__head">
+      <view>
+        <view class="section-title">费用预估</view>
+        <view class="section-desc">总价 = 基础费用 + 已启用附加费用 - 优惠抵扣。</view>
+      </view>
+      <van-tag custom-class="{{feeInfo.showExtraBreakdown ? 'v-tag' : 'v-tag-warn'}}">{{feeInfo.showExtraBreakdown ? '明细已展开' : '当前仅基础项'}}</van-tag>
+    </view>
+
+    <view class="summary-row mt-24"><text class="muted">基础费用</text><text>¥{{feeInfo.baseFeeText}}</text></view>
+    <view wx:if="{{feeInfo.showExtraBreakdown}}" class="summary-row"><text class="muted">加急费用</text><text>¥{{feeInfo.urgentFeeText}}</text></view>
+    <view wx:if="{{feeInfo.showExtraBreakdown}}" class="summary-row"><text class="muted">夜间费用</text><text>¥{{feeInfo.nightFeeText}}</text></view>
+    <view wx:if="{{feeInfo.showExtraBreakdown}}" class="summary-row"><text class="muted">重量加价</text><text>¥{{feeInfo.weightFeeText}}</text></view>
+    <view wx:if="{{feeInfo.showExtraBreakdown}}" class="summary-row"><text class="muted">优惠抵扣</text><text class="danger">-¥{{feeInfo.couponAmountText}}</text></view>
+    <view wx:if="{{feeInfo.showExtraBreakdown}}" class="section-desc">已启用的附加项会实时计入总金额。</view>
+    <view wx:if="{{!feeInfo.showExtraBreakdown}}" class="section-desc">当前仅按基础费用计价。</view>
+    <view class="summary-row total-row"><text>应付金额</text><text class="price-strong">¥{{feeInfo.totalAmountText}}</text></view>
+  </view>
+
+  <view class="create-submit-bar">
+    <view class="create-submit-bar__price">
+      <view class="muted create-submit-bar__label">应付金额</view>
+      <view class="price-strong create-submit-bar__value">¥{{feeInfo.totalAmountText}}</view>
+    </view>
+    <van-button custom-class="v-btn-primary create-submit-btn" bind:click="handleSubmit">提交订单</van-button>
+  </view>
+</view>

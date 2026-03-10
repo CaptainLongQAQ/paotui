@@ -1,0 +1,87 @@
+@import "../../../styles/vant-theme.wxss";
+
+.create-page {
+  padding-bottom: 196rpx;
+}
+
+.create-helper {
+  padding: 0 32rpx 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.create-helper__copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.create-helper__title {
+  color: #f7faf8;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 28rpx 32rpx;
+}
+
+.toggle-row + .toggle-row {
+  border-top: 1rpx solid rgba(255, 255, 255, 0.06);
+}
+
+.toggle-title {
+  font-size: 28rpx;
+}
+
+.fee-card {
+  padding-bottom: 32rpx;
+}
+
+.fee-card__head {
+  align-items: flex-start;
+}
+
+.total-row {
+  margin-top: 24rpx;
+}
+
+.create-submit-bar {
+  position: fixed;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 30rpx;
+  background: rgba(20, 20, 20, 0.96);
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+}
+
+.create-submit-bar__price {
+  min-width: 0;
+}
+
+.create-submit-bar__label {
+  font-size: 22rpx;
+}
+
+.create-submit-bar__value {
+  margin-top: 8rpx;
+  font-size: 38rpx;
+}
+
+.create-submit-btn {
+  min-width: 240rpx;
+  flex-shrink: 0;
+}

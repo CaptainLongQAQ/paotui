@@ -1,0 +1,10 @@
+<view class="container stack">
+  <view class="card">
+    <view class="section-title">申请成为跑腿员</view>
+    <view class="section-desc">填写真实信息后即可开始接单，演示环境默认自动通过。</view>
+    <view class="form-item mt-24"><view class="form-label">真实姓名</view><input class="form-input" value="{{form.realName}}" data-field="realName" bindinput="handleInput" placeholder="请输入真实姓名" /></view>
+    <view class="form-item"><view class="form-label">手机号</view><input class="form-input" type="number" value="{{form.phone}}" data-field="phone" bindinput="handleInput" placeholder="请输入联系手机号" /></view>
+    <view class="form-item"><view class="form-label">身份证号</view><input class="form-input" value="{{form.idCard}}" data-field="idCard" bindinput="handleInput" placeholder="仅用于演示审核流程" /></view>
+    <button class="primary-btn" bindtap="handleSubmit">提交申请</button>
+  </view>
+</view>

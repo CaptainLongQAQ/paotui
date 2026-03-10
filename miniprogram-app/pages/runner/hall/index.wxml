@@ -1,0 +1,35 @@
+<view class="container stack runner-hall-page">
+  <view class="card card-hero">
+    <view class="row-between">
+      <view>
+        <view class="eyebrow">抢单大厅</view>
+        <view class="headline mt-16">待抢订单</view>
+        <view class="section-desc mt-16">全部待接订单会展示在这里，可快速接单。</view>
+      </view>
+      <view class="surface-chip">{{list.length}} 单待抢</view>
+    </view>
+    <van-button custom-class="v-btn-ghost mt-24" bind:click="fetchData">刷新列表</van-button>
+  </view>
+
+  <block wx:if="{{list.length}}">
+    <block wx:for="{{list}}" wx:key="id">
+      <view class="card hall-order-card">
+        <view class="row-between hall-order-card__head">
+          <view>
+            <view class="section-title">{{item.serviceTypeName || item.title || '校园订单'}}</view>
+            <view class="caption mt-16">订单号：{{item.orderNo}}</view>
+          </view>
+          <view class="price-strong">¥{{item.payAmountText}}</view>
+        </view>
+        <view class="summary-row mt-24"><text class="muted">取件地址</text><text class="hall-order-card__value">{{item.pickupAddress}}</text></view>
+        <view class="summary-row"><text class="muted">送达地址</text><text class="hall-order-card__value">{{item.deliveryAddress}}</text></view>
+        <view class="summary-row"><text class="muted">下单时间</text><text>{{item.createdTimeText}}</text></view>
+        <view class="order-actions mt-24">
+          <van-button custom-class="v-btn-light" data-id="{{item.id}}" bind:click="handleDetail">查看详情</van-button>
+          <van-button custom-class="v-btn-primary" data-id="{{item.id}}" bind:click="handleAccept">立即接单</van-button>
+        </view>
+      </view>
+    </block>
+  </block>
+  <van-empty wx:else image="search" description="当前暂无可抢订单" custom-class="v-empty" />
+</view>

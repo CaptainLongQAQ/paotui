@@ -1,0 +1,115 @@
+@import "../../../styles/vant-theme.wxss";
+
+.income-page {
+  padding-bottom: 88rpx;
+}
+
+.income-hero {
+  overflow: hidden;
+}
+
+.income-highlight {
+  padding: 28rpx;
+  border-radius: 28rpx;
+  background: rgba(0, 0, 0, 0.18);
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+}
+
+.income-highlight__value {
+  margin-top: 12rpx;
+  color: #ffffff;
+  font-size: 52rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.income-metrics {
+  align-items: stretch;
+}
+
+.income-metric-card {
+  min-height: 210rpx;
+}
+
+.income-metric-value {
+  font-size: 36rpx;
+}
+
+.income-section-head {
+  align-items: flex-start;
+}
+
+.withdraw-card {
+  padding: 32rpx;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.withdraw-field {
+  border-radius: 24rpx;
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.withdraw-tips {
+  margin-top: 18rpx;
+}
+
+.withdraw-actions {
+  margin-top: 24rpx;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16rpx;
+  width: 100%;
+  align-items: stretch;
+}
+
+.withdraw-btn {
+  width: 100%;
+  min-width: 0 !important;
+  min-height: 92rpx !important;
+  border-radius: 20rpx !important;
+  font-size: 28rpx !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.withdraw-btn--all {
+  color: #19c37d !important;
+  border-color: rgba(25, 195, 125, 0.4) !important;
+  background: rgba(25, 195, 125, 0.08) !important;
+}
+
+.withdraw-btn--submit {
+  box-shadow: 0 14rpx 32rpx rgba(25, 195, 125, 0.24) !important;
+}
+
+.withdraw-actions .van-button {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.income-record {
+  padding-top: 24rpx;
+}
+
+.income-record__head {
+  align-items: center;
+}
+
+.income-record__copy {
+  flex: 1;
+  min-width: 0;
+  padding-right: 20rpx;
+}
+
+.income-record__title {
+  font-size: 28rpx;
+}
+
+.income-record__amount {
+  flex-shrink: 0;
+  font-size: 32rpx;
+}
