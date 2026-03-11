@@ -6,7 +6,7 @@ import "@/config/permission";
 import VabPermissions from "layouts/Permissions";
 import Vab from "@/utils/vab";
 import ElementPlus from "element-plus";
-import "element-plus/dist/index.css";
+import "@/styles/element-variables.scss";
 import * as ElementPlusIconsVue from "@element-plus/icons-vue";
 import { faToElIcon } from "@/utils/vab";
 import { h } from "vue";

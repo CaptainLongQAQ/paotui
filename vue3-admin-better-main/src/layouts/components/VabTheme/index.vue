@@ -334,7 +334,7 @@ export default {
       i {
         margin-right: 8px;
         font-size: 16px;
-        color: #409EFF;
+        color: #2f7a5e;
       }
 
       span {
@@ -359,15 +359,15 @@ export default {
         transition: all 0.3s ease;
 
         &:hover {
-          border-color: #409EFF;
+          border-color: #2f7a5e;
           transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba(64, 158, 255, 0.1);
+          box-shadow: 0 4px 12px rgba(47, 122, 94, 0.12);
         }
 
         &.active {
-          border-color: #409EFF;
-          background: rgba(64, 158, 255, 0.05);
-          box-shadow: 0 4px 12px rgba(64, 158, 255, 0.15);
+          border-color: #2f7a5e;
+          background: rgba(47, 122, 94, 0.06);
+          box-shadow: 0 4px 12px rgba(47, 122, 94, 0.18);
         }
 
         .theme-preview {
@@ -403,10 +403,10 @@ export default {
 
           &.default-theme {
             .preview-header {
-              background: #409eff;
+              background: #2f7a5e;
             }
             .preview-sidebar {
-              background: #2c3e50;
+              background: #3b4a3f;
             }
             .preview-content {
               background: #ffffff;
@@ -461,15 +461,15 @@ export default {
         transition: all 0.3s ease;
 
         &:hover {
-          border-color: #409EFF;
+          border-color: #2f7a5e;
           transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba(64, 158, 255, 0.1);
+          box-shadow: 0 4px 12px rgba(47, 122, 94, 0.12);
         }
 
         &.active {
-          border-color: #409EFF;
-          background: rgba(64, 158, 255, 0.05);
-          box-shadow: 0 4px 12px rgba(64, 158, 255, 0.15);
+          border-color: #2f7a5e;
+          background: rgba(47, 122, 94, 0.06);
+          box-shadow: 0 4px 12px rgba(47, 122, 94, 0.18);
         }
 
         .layout-preview {
@@ -482,7 +482,7 @@ export default {
 
           .preview-header {
             height: 8px;
-            background: #409EFF;
+            background: #2f7a5e;
           }
 
           .preview-main {
@@ -494,7 +494,7 @@ export default {
             display: flex;
 
             .preview-sidebar {
-              background: #2c3e50;
+              background: #3b4a3f;
             }
 
             .preview-content {
@@ -505,7 +505,7 @@ export default {
           &.vertical-layout {
             .preview-header {
               height: 8px;
-              background: #409EFF;
+              background: #2f7a5e;
             }
 
             .preview-sidebar {
@@ -514,7 +514,7 @@ export default {
               top: 8px;
               width: 12px;
               height: 32px;
-              background: #2c3e50;
+              background: #3b4a3f;
             }
 
             .preview-content {

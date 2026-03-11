@@ -87,10 +87,12 @@ html {
     height: 100vh;
     padding: 0;
     margin: 0;
-    font-family: Avenir, Helvetica, Arial, sans-serif;
+    font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
     font-size: $base-font-size-default;
-    color: #2c3e50;
-    background: #f6f8f9;
+    color: #2f3a2f;
+    background: #f9fafb;
+    line-height: 1.6;
+    letter-spacing: 0.1px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 
@@ -153,8 +155,111 @@ html {
 
           padding: $base-padding;
           background: $base-color-white;
+          border: 1px solid #f3f4f6;
+          border-radius: 16px;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
         }
       }
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      margin: 0;
+      color: #1f2b22;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .el-button:not(.is-link):not(.is-text) {
+      font-weight: 500;
+      border-radius: 12px;
+      color: #374151;
+      background: #ffffff;
+      border-color: #e5e7eb;
+
+      &:hover,
+      &:focus,
+      &:active {
+        color: #111827;
+        background: #f3f4f6;
+        border-color: #e5e7eb;
+      }
+    }
+
+    .el-button--primary:not(.is-link):not(.is-text) {
+      color: #ffffff;
+      background: linear-gradient(90deg, #14b8a6, #0d9488);
+      border-color: transparent;
+
+      &:hover,
+      &:focus,
+      &:active {
+        color: #ffffff;
+        background: linear-gradient(90deg, #14b8a6, #0f766e);
+        border-color: transparent;
+      }
+    }
+
+    .el-button--success:not(.is-link):not(.is-text) {
+      color: #14532d;
+      background: #f0fdf4;
+      border-color: #dcfce7;
+
+      &:hover,
+      &:focus,
+      &:active {
+        color: #14532d;
+        background: #f0fdf4;
+        border-color: #dcfce7;
+      }
+    }
+
+    .el-button--warning:not(.is-link):not(.is-text) {
+      color: #92400e;
+      background: #fffbeb;
+      border-color: #fef3c7;
+
+      &:hover,
+      &:focus,
+      &:active {
+        color: #92400e;
+        background: #fffbeb;
+        border-color: #fef3c7;
+      }
+    }
+
+    .el-button--danger:not(.is-link):not(.is-text) {
+      color: #991b1b;
+      background: #fef2f2;
+      border-color: #fee2e2;
+
+      &:hover,
+      &:focus,
+      &:active {
+        color: #991b1b;
+        background: #fef2f2;
+        border-color: #fee2e2;
+      }
+    }
+
+    .el-button--info:not(.is-link):not(.is-text) {
+      color: #4b5563;
+      background: #f9fafb;
+      border-color: #e5e7eb;
+
+      &:hover,
+      &:focus,
+      &:active {
+        color: #4b5563;
+        background: #f9fafb;
+        border-color: #e5e7eb;
+      }
+    }
+
+    .el-form-item {
+      margin-bottom: 22px;
     }
 
     /* 进度条开始 */
@@ -177,7 +282,7 @@ html {
       }
 
       th {
-        background: #f5f7fa;
+        background: #f6f8f4;
       }
 
       td,
@@ -217,7 +322,7 @@ html {
     }
 
     .el-submenu__title i {
-      color: $base-color-white;
+      color: #5d6b60;
     }
 
     .el-dialog,
@@ -243,9 +348,9 @@ html {
 
     .el-card {
       margin-bottom: 15px;
-      border-radius: 12px;
-      border: none;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      border-radius: 16px;
+      border: 1px solid #f3f4f6;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
 
       &__body {
         padding: $base-padding;
@@ -254,13 +359,13 @@ html {
 
     /* VabPageHeader 全局样式 - 高优先级 */
     .page-header {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
-      border-radius: 12px !important;
-      padding: 30px !important;
-      margin-bottom: 24px !important;
-      color: white !important;
-      box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3) !important;
-      border: none !important;
+      background: #ffffff !important;
+      border-radius: 16px !important;
+      padding: 22px 24px !important;
+      margin-bottom: 20px !important;
+      color: #111827 !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06) !important;
+      border: 1px solid #f3f4f6 !important;
 
       .header-content {
         display: flex !important;
@@ -275,11 +380,11 @@ html {
             display: flex !important;
             align-items: center !important;
             gap: 12px !important;
-            color: white !important;
+            color: #111827 !important;
 
             .vab-icon {
               font-size: 1.8rem !important;
-              color: white !important;
+              color: #14b8a6 !important;
             }
           }
 
@@ -287,7 +392,7 @@ html {
             font-size: 1rem !important;
             opacity: 0.9 !important;
             margin: 0 !important;
-            color: white !important;
+            color: #6b7280 !important;
           }
         }
 
@@ -297,11 +402,11 @@ html {
           gap: 8px !important;
           font-size: 1.1rem !important;
           font-weight: 600 !important;
-          color: white !important;
+          color: #4b5563 !important;
 
           .vab-icon {
             font-size: 1.3rem !important;
-            color: white !important;
+            color: #14b8a6 !important;
           }
         }
       }
@@ -367,7 +472,7 @@ html {
             width: 4px;
             height: 4px;
             margin-top: -2px;
-            background: #409eff;
+            background: $base-color-default;
             border-radius: 50%;
           }
         }
@@ -382,37 +487,37 @@ html {
 
       /* 主题变体 */
       &--primary {
-        background: linear-gradient(90deg, transparent, #409eff, transparent);
+        background: linear-gradient(90deg, transparent, $base-color-default, transparent);
 
         .el-divider__text {
-          color: #409eff;
+          color: $base-color-default;
 
           &::before {
-            background: #409eff;
+            background: $base-color-default;
           }
         }
       }
 
       &--success {
-        background: linear-gradient(90deg, transparent, #67c23a, transparent);
+        background: linear-gradient(90deg, transparent, #3c8f6f, transparent);
 
         .el-divider__text {
-          color: #67c23a;
+          color: #3c8f6f;
 
           &::before {
-            background: #67c23a;
+            background: #3c8f6f;
           }
         }
       }
 
       &--warning {
-        background: linear-gradient(90deg, transparent, #e6a23c, transparent);
+        background: linear-gradient(90deg, transparent, #b9853d, transparent);
 
         .el-divider__text {
-          color: #e6a23c;
+          color: #b9853d;
 
           &::before {
-            background: #e6a23c;
+            background: #b9853d;
           }
         }
       }
@@ -442,7 +547,7 @@ html {
       /* 粗线样式 */
       &--thick {
         height: 2px;
-        background: linear-gradient(90deg, transparent, #409eff, transparent);
+        background: linear-gradient(90deg, transparent, $base-color-default, transparent);
       }
     }
   }
@@ -462,15 +567,16 @@ html {
         box-sizing: border-box;
       }
       box-sizing: border-box;
-      margin: 7px;
-      border-radius: 5px !important;
+      margin: 0 10px 6px;
+      border-radius: 12px !important;
 
       &:hover {
-        border-radius: 5px !important;
+        border-radius: 12px !important;
       }
 
       &.is-active {
-        background: $base-color-default !important;
+        color: $base-menu-color-active !important;
+        background: $base-menu-background-active !important;
       }
     }
   }

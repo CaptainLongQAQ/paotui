@@ -35,22 +35,22 @@
         <el-form-item>
           <el-space>
             <el-button type="primary" @click="handleSearch">查询</el-button>
-            <el-button @click="handleReset">重置</el-button>
+            <el-button type="info" @click="handleReset">重置</el-button>
           </el-space>
         </el-form-item>
       </el-form>
 
       <div class="toolbar-row">
         <el-space wrap>
-          <el-button type="primary" @click="openEdit()">新增优惠券</el-button>
-          <el-button :disabled="!selectedRows.length" @click="handleBatchDelete('logical')">批量逻辑删除</el-button>
-          <el-button :disabled="!selectedRows.length" type="danger" @click="handleBatchDelete('physical')">批量物理删除</el-button>
-          <el-button @click="handleExport">导出 CSV</el-button>
-          <el-button @click="loadData">刷新</el-button>
+          <el-button type="success" class="toolbar-btn" @click="openEdit()">新增优惠券</el-button>
+          <el-button :disabled="!selectedRows.length" type="danger" class="toolbar-btn" @click="handleBatchDelete('logical')">批量逻辑删除</el-button>
+          <el-button :disabled="!selectedRows.length" type="danger" class="toolbar-btn" @click="handleBatchDelete('physical')">批量物理删除</el-button>
+          <el-button type="warning" class="toolbar-btn" @click="handleExport">导出 CSV</el-button>
+          <el-button type="info" class="toolbar-btn" @click="loadData">刷新</el-button>
         </el-space>
         <el-popover placement="bottom-end" :width="220" trigger="click">
           <template #reference>
-            <el-button>列设置</el-button>
+            <el-button type="info" class="toolbar-btn">列设置</el-button>
           </template>
           <el-checkbox-group v-model="visibleColumnKeys" class="column-panel">
             <el-checkbox v-for="column in allColumns" :key="column.key" :value="column.key">{{ column.label }}</el-checkbox>
@@ -142,8 +142,8 @@
             <el-form-item>
               <el-space>
                 <el-button type="primary" @click="handleUserCouponSearch">查询</el-button>
-                <el-button @click="handleUserCouponReset">查询</el-button>
-                <el-button @click="handleUserCouponExport">查询</el-button>
+                <el-button type="info" @click="handleUserCouponReset">重置</el-button>
+                <el-button type="success" @click="handleUserCouponExport">导出 CSV</el-button>
               </el-space>
             </el-form-item>
           </el-form>
@@ -328,10 +328,10 @@
       </el-form>
 
       <template #footer>
-        <el-button @click="editVisible = false">取消</el-button>
-        <el-button v-if="editStep > 0" @click="editStep -= 1">上一步</el-button>
+        <el-button type="info" @click="editVisible = false">取消</el-button>
+        <el-button v-if="editStep > 0" type="info" @click="editStep -= 1">上一步</el-button>
         <el-button v-if="editStep < 2" type="primary" @click="handleEditNext">下一步</el-button>
-        <el-button v-else type="primary" @click="submitEdit">保存</el-button>
+        <el-button v-else type="success" @click="submitEdit">保存</el-button>
       </template>
     </el-dialog>
 
@@ -365,12 +365,12 @@
           <template v-if="issueForm.issueMode === 'DESIGNATED_USERS'">
             <el-form-item label="用户搜索">
               <el-input v-model="issueForm.keyword" placeholder="输入用户ID / 学号 / 昵称 / 手机号" clearable>
-                <template #append><el-button @click="searchUsers">搜索</el-button></template>
+                <template #append><el-button type="primary" @click="searchUsers">搜索</el-button></template>
               </el-input>
             </el-form-item>
             <el-form-item label="批量导入">
               <el-upload :auto-upload="false" accept=".csv,.txt" :show-file-list="false" :on-change="handleImportFileChange">
-                <el-button>导入 CSV/TXT</el-button>
+                <el-button type="warning">导入 CSV/TXT</el-button>
               </el-upload>
             </el-form-item>
             <el-form-item label="手动输入">
@@ -410,7 +410,7 @@
             <div v-if="latestIssueLog">
               <div class="preview-row"><span>批次号</span><strong>{{ latestIssueLog.batchNo }}</strong></div>
               <div class="preview-row"><span>状态</span><strong>{{ latestIssueLog.taskStatus }}</strong></div>
-              <el-button v-if="latestIssueLog.failCount" text type="primary" @click="handleRetryIssue">失败重试</el-button>
+              <el-button v-if="latestIssueLog.failCount" text type="warning" @click="handleRetryIssue">失败重试</el-button>
               <el-progress :percentage="latestIssueLog.progressPercent || 0" :stroke-width="12" />
             </div>
             <div v-else class="preview-empty">点击“预览目标用户”后可继续发放</div>
@@ -419,9 +419,9 @@
       </div>
 
       <template #footer>
-        <el-button @click="issueVisible = false">取消</el-button>
-        <el-button @click="handlePreviewIssue">预览目标用户</el-button>
-        <el-button type="primary" @click="submitIssue">确认发放</el-button>
+        <el-button type="info" @click="issueVisible = false">取消</el-button>
+        <el-button type="warning" @click="handlePreviewIssue">预览目标用户</el-button>
+        <el-button type="success" @click="submitIssue">确认发放</el-button>
       </template>
     </el-dialog>
   </div>
@@ -1001,7 +1001,116 @@ onBeforeUnmount(stopIssuePolling)
 </script>
 
 <style lang="scss" scoped>
-.coupon-page { .toolbar-row { display:flex; justify-content:space-between; gap:16px; margin:12px 0 16px; flex-wrap:wrap; } .column-panel { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:8px 12px; } .pager { display:flex; justify-content:flex-end; margin-top:16px; } .stats-grid { display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:16px; margin-bottom:16px; } .stat-card,.preview-card { background:#f7f9fc; border:1px solid #eef2f8; border-radius:16px; padding:18px; } .stat-label,.preview-title { color:#7a869a; font-size:13px; margin-bottom:8px; } .stat-value { font-size:28px; font-weight:700; color:#1f2937; } .drawer-block { margin-top:16px; } .steps-bar { margin-bottom:20px; } .edit-form { min-height:320px; } .issue-layout { display:grid; grid-template-columns: 1.5fr 1fr; gap:16px; } .issue-preview { display:flex; flex-direction:column; gap:16px; } .preview-row { display:flex; justify-content:space-between; padding:8px 0; color:#4b5563; } .preview-warn { margin-top:8px; padding:10px 12px; background:#fff7ed; border-radius:12px; color:#c2410c; line-height:1.7; } .preview-empty { color:#94a3b8; padding-top:12px; } }
-.filter-form { margin-bottom: 8px; }
-@media (max-width: 1200px) { .coupon-page .stats-grid, .coupon-page .issue-layout { grid-template-columns: 1fr; } }
+.coupon-page {
+  .toolbar-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 12px 0 16px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-btn {
+    min-width: 108px;
+    height: 38px;
+    font-weight: 600;
+    border-radius: 12px;
+  }
+
+  .column-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+  }
+
+  .pager {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .stat-card,
+  .preview-card {
+    background: #f7f9fc;
+    border: 1px solid #eef2f8;
+    border-radius: 16px;
+    padding: 18px;
+  }
+
+  .stat-label,
+  .preview-title {
+    color: #7a869a;
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1f2937;
+  }
+
+  .drawer-block {
+    margin-top: 16px;
+  }
+
+  .steps-bar {
+    margin-bottom: 20px;
+  }
+
+  .edit-form {
+    min-height: 320px;
+  }
+
+  .issue-layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 16px;
+  }
+
+  .issue-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .preview-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    color: #4b5563;
+  }
+
+  .preview-warn {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: #fff7ed;
+    border-radius: 12px;
+    color: #c2410c;
+    line-height: 1.7;
+  }
+
+  .preview-empty {
+    color: #94a3b8;
+    padding-top: 12px;
+  }
+}
+
+.filter-form {
+  margin-bottom: 8px;
+}
+
+@media (max-width: 1200px) {
+  .coupon-page .stats-grid,
+  .coupon-page .issue-layout {
+    grid-template-columns: 1fr;
+  }
+}
 </style>

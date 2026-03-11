@@ -71,9 +71,8 @@ onBeforeUnmount(() => {
   background: rgba(255, 255, 255, 0.8);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
-    0 2px 4px -1px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  border-bottom: 1px solid $base-border-color;
+  box-shadow: none;
 
   .left-panel {
     position: relative;
@@ -112,34 +111,33 @@ onBeforeUnmount(() => {
 
   :deep() {
     svg {
-      width: 1.2em;
-      height: 1.2em;
-      color: rgba(0, 0, 0, 0.7);
-      fill: rgba(0, 0, 0, 0.7) !important;
-      padding: 6px;
-      border-radius: 6px;
-      transition: all 0.3s ease;
+      width: 1.15em;
+      height: 1.15em;
+      color: #6b7280;
+      fill: #6b7280 !important;
+      padding: 8px;
+      border-radius: 10px;
+      transition: all 0.2s ease;
     }
 
     svg:hover {
-      background: rgba(0, 0, 0, 0.05);
-      color: rgba(0, 0, 0, 0.9);
-      fill: rgba(0, 0, 0, 0.9) !important;
-      transform: scale(1.05);
+      background: #f3f4f6;
+      color: #111827;
+      fill: #111827 !important;
     }
 
     button {
       svg {
         margin-right: 0;
-        color: rgba(255, 255, 255, 0.9);
-        background: rgba(0, 122, 255, 0.8);
-        border-color: rgba(0, 122, 255, 0.9);
+        color: #6b7280;
+        background: transparent;
+        border-color: transparent;
         cursor: pointer;
-        fill: rgba(255, 255, 255, 0.9);
+        fill: #6b7280;
 
         &:hover {
-          background: rgba(0, 122, 255, 0.9);
-          border-color: rgba(0, 122, 255, 1);
+          background: #f3f4f6;
+          border-color: transparent;
         }
       }
     }
@@ -148,19 +146,15 @@ onBeforeUnmount(() => {
       margin-right: 0;
 
       .el-button {
-        background: rgba(255, 255, 255, 0.6);
-        border: 1px solid rgba(255, 255, 255, 0.8);
+        background: transparent;
+        border: 0;
         border-radius: 12px;
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: all 0.2s ease;
 
         &:hover {
-          background: rgba(255, 255, 255, 0.8);
-          border-color: rgba(255, 255, 255, 1);
-          transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1),
-            0 2px 4px rgba(0, 0, 0, 0.05);
+          background: #f3f4f6;
+          border-color: transparent;
+          box-shadow: none;
         }
       }
     }

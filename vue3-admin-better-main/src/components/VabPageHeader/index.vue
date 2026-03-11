@@ -65,12 +65,13 @@ export default {
 
 <style lang="scss">
 .page-header {
-  background: linear-gradient(135deg, #409EFF 0%, #69C0FF 100%);
-  border-radius: 12px;
-  padding: 30px;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 22px 24px;
   margin-bottom: 24px;
-  color: white;
-  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+  color: #111827;
+  border: 1px solid #f3f4f6;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
 
   .header-content {
     display: flex;
@@ -81,19 +82,21 @@ export default {
       .page-title {
         font-size: 2rem;
         font-weight: 700;
-        margin: 0 0 8px 0;
+        margin: 0 0 10px 0;
         display: flex;
         align-items: center;
         gap: 12px;
 
         .header-icon {
           font-size: 1.8rem;
+          color: #14b8a6;
         }
       }
 
       .page-description {
         font-size: 1rem;
-        opacity: 0.9;
+        opacity: 1;
+        color: #6b7280;
         margin: 0;
       }
     }
@@ -105,8 +108,11 @@ export default {
       font-size: 1.1rem;
       font-weight: 600;
 
+      color: #4b5563;
+
       .header-icon {
         font-size: 1.3rem;
+        color: #14b8a6;
       }
     }
   }

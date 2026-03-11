@@ -37,7 +37,7 @@
       <view class="menu-list mt-24">
         <view class="menu-item" data-url="/pages/order/list/index" bindtap="handleGo">
           <view class="menu-icon">
-            <image class="menu-icon__img" src="../../assets/profile/menu-order.png" mode="aspectFit" />
+            <image class="menu-icon__img" src="./icons/menu-order.png" mode="aspectFit" />
           </view>
           <view class="menu-main">
             <view class="section-title menu-title">我的订单</view>
@@ -47,7 +47,7 @@
         </view>
         <view class="menu-item" data-url="/pages/address/list/index" bindtap="handleGo">
           <view class="menu-icon">
-            <image class="menu-icon__img" src="../../assets/profile/menu-address.png" mode="aspectFit" />
+            <image class="menu-icon__img" src="./icons/menu-address.png" mode="aspectFit" />
           </view>
           <view class="menu-main">
             <view class="section-title menu-title">收送地址</view>
@@ -57,7 +57,7 @@
         </view>
         <view class="menu-item" data-url="/pages/coupon/index" bindtap="handleGo">
           <view class="menu-icon">
-            <image class="menu-icon__img" src="../../assets/profile/menu-coupon.png" mode="aspectFit" />
+            <image class="menu-icon__img" src="./icons/menu-coupon.png" mode="aspectFit" />
           </view>
           <view class="menu-main">
             <view class="section-title menu-title">优惠券</view>
@@ -74,7 +74,7 @@
       <view class="menu-list mt-24">
         <view class="menu-item" data-url="/pages/runner/entry/index" bindtap="handleGo">
           <view class="menu-icon">
-            <image class="menu-icon__img" src="../../assets/profile/menu-runner.png" mode="aspectFit" />
+            <image class="menu-icon__img" src="./icons/menu-runner.png" mode="aspectFit" />
           </view>
           <view class="menu-main">
             <view class="section-title menu-title">跑腿员中心</view>

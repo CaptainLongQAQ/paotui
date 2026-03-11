@@ -123,12 +123,12 @@ const logout = () => {
     .user-info {
       .username,
       .user-role {
-        color: rgba(255, 255, 255, 0.9) !important;
+        color: rgba(31, 43, 34, 0.85) !important;
       }
     }
 
     .avatar-dropdown-icon {
-      color: rgba(255, 255, 255, 0.9) !important;
+      color: rgba(31, 43, 34, 0.7) !important;
     }
   }
 
@@ -141,8 +141,8 @@ const logout = () => {
       height: 40px;
       border-radius: 50%;
       object-fit: cover;
-      border: 2px solid rgba(255, 255, 255, 0.3);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      border: 2px solid rgba(47, 122, 94, 0.25);
+      box-shadow: 0 4px 10px rgba(31, 43, 34, 0.08);
     }
   }
 
@@ -187,7 +187,7 @@ const logout = () => {
     align-items: center;
     padding: 16px;
     border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-    background: linear-gradient(135deg, #409EFF 0%, #69C0FF 100%);
+    background: linear-gradient(135deg, #2f7a5e 0%, #4d8a72 100%);
     border-radius: 12px 12px 0 0;
     color: white;
 

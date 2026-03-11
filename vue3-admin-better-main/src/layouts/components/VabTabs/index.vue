@@ -311,28 +311,9 @@ export default {
   padding-right: $base-padding;
   padding-left: $base-padding;
   user-select: none;
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-top: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
-    0 2px 4px -1px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.4) 0%,
-      rgba(255, 255, 255, 0.1) 50%,
-      rgba(255, 255, 255, 0.2) 100%
-    );
-    pointer-events: none;
-  }
+  background: $base-color-white;
+  border-top: 1px solid $base-border-color;
+  box-shadow: none;
 
   :deep(.fold-unfold) {
     margin-right: $base-padding;
@@ -347,20 +328,16 @@ export default {
     :deep(.el-tabs__nav-prev) {
       height: $base-tag-item-height;
       line-height: $base-tag-item-height;
-      color: rgba(0, 0, 0, 0.6);
-      background: rgba(255, 255, 255, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      border-radius: 12px;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      color: rgba(31, 43, 34, 0.6);
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      transition: all 0.25s ease;
 
       &:hover {
-        color: rgba(0, 0, 0, 0.8);
-        background: rgba(255, 255, 255, 0.8);
-        border-color: rgba(255, 255, 255, 1);
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.05);
+        color: #111827;
+        background: #f3f4f6;
+        border-color: #d1d5db;
       }
     }
 
@@ -379,12 +356,10 @@ export default {
         margin-top: 3px;
         padding: 0 20px;
         line-height: $base-tag-item-height;
-        border: 1px solid $base-color-default;
-        color: $base-color-default;
-        border-radius: 5px;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid #e5e7eb;
+        color: #4b5563;
+        border-radius: 10px;
+        transition: all 0.25s ease;
         overflow: hidden;
 
         .tab-icon {
@@ -399,19 +374,14 @@ export default {
           left: -100%;
           width: 100%;
           height: 100%;
-          background: linear-gradient(
-            90deg,
-            transparent,
-            rgba(255, 255, 255, 0.2),
-            transparent
-          );
+          background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
           transition: left 0.6s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         &:hover {
-          color: rgba(255, 255, 255, 0.95);
-          background: $base-color-default;
-          border-color: $base-color-default;
+          color: #0d9488;
+          background: #f0fdfa;
+          border-color: #ccfbf1;
 
           &::before {
             left: 100%;
@@ -419,23 +389,23 @@ export default {
         }
 
         &.is-active {
-          color: rgba(255, 255, 255, 0.95);
-          background: $base-color-default;
-          border-color: $base-color-default;
+          color: #0d9488;
+          background: #f0fdfa;
+          border-color: #ccfbf1;
         }
 
         .el-icon-close {
           position: relative;
           margin-left: 8px;
           font-size: 12px;
-          color: rgba(255, 255, 255, 0.7);
+          color: #6b7280;
           transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
           border-radius: 5px;
           padding: 2px;
 
           &:hover {
-            color: rgba(255, 255, 255, 0.9);
-            background: rgba(255, 255, 255, 0.2);
+            color: #374151;
+            background: #e5e7eb;
             transform: scale(1.2);
           }
         }
@@ -449,26 +419,22 @@ export default {
     align-content: center;
     align-items: center;
     padding: 8px 16px;
-    color: rgba(0, 0, 0, 0.7);
-    background: rgba(255, 255, 255, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.8);
+    color: #4b5563;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
     border-radius: 16px;
     cursor: pointer;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
 
     &:hover {
-      color: rgba(0, 0, 0, 0.9);
-      background: rgba(255, 255, 255, 0.8);
-      border-color: rgba(255, 255, 255, 1);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.05);
+      color: #111827;
+      background: #f3f4f6;
+      border-color: #d1d5db;
     }
 
     &:active {
       transform: translateY(0);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.05);
+      box-shadow: none;
     }
   }
 }

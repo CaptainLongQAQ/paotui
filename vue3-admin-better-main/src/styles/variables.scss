@@ -5,28 +5,28 @@
 /* stylelint-disable */
 @charset "utf-8";
 //框架默认主题色
-$base-color-default: #409eff;
+$base-color-default: #14b8a6;
 //默认层级
 $base-z-index: 999;
 //横向布局纵向布局时菜单背景色
-$base-menu-background: #21252b;
+$base-menu-background: #ffffff;
 //菜单文字颜色
-$base-menu-color: hsla(0, 0%, 100%, 0.95);
+$base-menu-color: #4b5563;
 //菜单选中文字颜色
-$base-menu-color-active: hsla(0, 0%, 100%, 0.95);
+$base-menu-color-active: #0d9488;
 //菜单选中背景色
-$base-menu-background-active: $base-color-default;
+$base-menu-background-active: #f0fdfa;
 //标题颜色
-$base-title-color: #fff;
+$base-title-color: #111827;
 //字体大小配置
 $base-font-size-small: 12px;
 $base-font-size-default: 14px;
 $base-font-size-big: 16px;
 $base-font-size-bigger: 18px;
 $base-font-size-max: 22px;
-$base-font-color: #606266;
+$base-font-color: #111827;
 $base-color-blue: $base-color-default;
-$base-color-green: #41b882;
+$base-color-green: #16a34a;
 $base-color-white: #fff;
 $base-color-black: #000;
 $base-color-yellow: #ffa91b;
@@ -34,14 +34,14 @@ $base-color-orange: #ff6700;
 $base-color-red: #f34d37;
 $base-color-gray: rgba(0, 0, 0, 0.65);
 $base-main-width: 1279px;
-$base-border-radius: 4px;
-$base-border-color: #dcdfe6;
+$base-border-radius: 12px;
+$base-border-color: #e1e7df;
 //输入框高度
 $base-input-height: 32px;
 //默认paddiing
 $base-padding: 20px;
 //默认阴影
-$base-box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+$base-box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.06);
 //横向布局时top-bar、logo、一级菜单的高度
 $base-top-bar-height: 65px;
 //纵向布局时logo的高度

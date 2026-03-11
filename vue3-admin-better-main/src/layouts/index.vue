@@ -264,7 +264,7 @@ nextTick(() => {
       position: relative;
       min-height: 100%;
       margin-left: $base-left-menu-width;
-      background: #f6f8f9;
+      background: #edf6f6;
       transition: $base-transition;
 
       :deep() {

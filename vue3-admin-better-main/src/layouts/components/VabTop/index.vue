@@ -7,13 +7,14 @@
         </el-col>
         <el-col :lg="12" :md="12" :sm="12" :xl="12" :xs="12">
           <el-menu
-            active-text-color=" hsla(0, 0%, 100%, 0.95)"
-            background-color="#21252b"
+            class="top-menu"
+            active-text-color="#0d9488"
+            background-color="#ffffff"
             :collapse="collapse"
             :collapse-transition="false"
             :default-active="activeMenu"
             :default-openeds="defaultOpens"
-            text-color=" hsla(0, 0%, 100%, 0.95)"
+            text-color="#4b5563"
             menu-trigger="hover"
             mode="horizontal"
           >
@@ -52,7 +53,6 @@
 import { ref, computed, onBeforeUnmount } from "vue";
 import { useStore } from "vuex";
 import { useRoute } from "vue-router";
-import variables from "@/styles/variables.scss";
 import { Refresh } from "@element-plus/icons-vue";
 
 defineOptions({
@@ -102,7 +102,8 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-items: flex-end;
   height: $base-top-bar-height;
-  background: $base-menu-background;
+  background: $base-color-white;
+  border-bottom: 1px solid $base-border-color;
   width: 100%;
 
   .is-pulsing {
@@ -122,7 +123,7 @@ onBeforeUnmount(() => {
   }
 
   .vab-main {
-    background: $base-menu-background;
+    background: $base-color-white;
     width: 100%;
     padding: 0 15px;
 
@@ -134,10 +135,15 @@ onBeforeUnmount(() => {
           justify-content: center;
           height: $base-top-bar-height;
           border-bottom: 0 solid transparent !important;
+          margin-left: 10px;
 
           .el-menu-item,
           .el-submenu__title {
             padding: 0 15px;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            margin: 0 4px;
           }
 
           @media only screen and (max-width: 767px) {
@@ -171,6 +177,11 @@ onBeforeUnmount(() => {
         }
 
         &--horizontal {
+          .el-menu-item:hover,
+          .el-submenu__title:hover {
+            background-color: #f0fdfa !important;
+          }
+
           .el-menu {
             .el-menu-item,
             .el-submenu__title {
@@ -182,11 +193,14 @@ onBeforeUnmount(() => {
           .el-submenu,
           .el-menu-item {
             &.is-active {
-              background-color: $base-color-blue !important;
+              background-color: $base-menu-background-active !important;
               border-bottom: 0 solid transparent !important;
+              color: $base-menu-color-active !important;
 
               .el-submenu__title {
                 border-bottom: 0 solid transparent !important;
+                color: $base-menu-color-active !important;
+                background: #f0fdfa !important;
               }
             }
           }
@@ -204,8 +218,13 @@ onBeforeUnmount(() => {
             }
 
             &.is-active {
-              background-color: transparent !important;
-              border-bottom: 3px solid $base-color-blue !important;
+              background-color: #f0fdfa !important;
+              border-bottom: 1px solid #ccfbf1 !important;
+              color: $base-menu-color-active !important;
+            }
+
+            &:hover {
+              background-color: #f0fdfa !important;
             }
           }
         }
@@ -229,11 +248,11 @@ onBeforeUnmount(() => {
     :deep() {
       .username,
       .user-role {
-        color: rgba($base-color-white, 0.9);
+        color: rgba($base-color-black, 0.75);
       }
 
       .username + i {
-        color: rgba($base-color-white, 0.9);
+        color: rgba($base-color-black, 0.65);
       }
 
       svg {
@@ -241,17 +260,28 @@ onBeforeUnmount(() => {
         height: 1em;
         margin-right: 15px;
         font-size: $base-font-size-big;
-        color: rgba($base-color-white, 0.9);
+        color: rgba($base-color-black, 0.68);
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        padding: 6px;
         cursor: pointer;
-        fill: rgba($base-color-white, 0.9);
+        fill: rgba($base-color-black, 0.68);
+
+        &:hover {
+          color: #1f2b22;
+          background: #f3f4f6;
+          border-color: transparent;
+          box-shadow: none;
+        }
       }
 
       button {
         svg {
           margin-right: 0;
-          color: rgba($base-color-white, 0.9);
+          color: rgba($base-color-black, 0.72);
           cursor: pointer;
-          fill: rgba($base-color-white, 0.9);
+          fill: rgba($base-color-black, 0.72);
         }
       }
 

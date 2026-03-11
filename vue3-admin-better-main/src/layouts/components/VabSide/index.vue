@@ -2,13 +2,14 @@
   <el-scrollbar :class="{ 'is-collapse': collapse }" class="side-container">
     <vab-logo />
     <el-menu
-      active-text-color=" hsla(0, 0%, 100%, 0.95)"
-      background-color="#21252b"
+      class="side-menu"
+      active-text-color="#0d9488"
+      background-color="#ffffff"
       :collapse="collapse"
       :collapse-transition="false"
       :default-active="activeMenu"
       :default-openeds="defaultOpens"
-      text-color=" hsla(0, 0%, 100%, 0.95)"
+      text-color="#4b5563"
       mode="vertical"
     >
       <template v-for="route in routes">
@@ -19,7 +20,6 @@
 </template>
 
 <script setup>
-import variables from "@/styles/variables.scss";
 import { computed } from "vue";
 import { useStore } from "vuex";
 import { useRoute } from "vue-router";
@@ -52,12 +52,13 @@ const activeMenu = computed(() => {
 <style lang="scss" scoped>
 @mixin active {
   &:hover {
-    color: $base-color-white;
+    color: $base-menu-color-active;
     background-color: $base-menu-background-active !important;
   }
 
   &.is-active {
-    color: $base-color-white;
+    color: $base-menu-color-active;
+    font-weight: 600;
     background-color: $base-menu-background-active !important;
   }
 }
@@ -72,7 +73,8 @@ const activeMenu = computed(() => {
   height: 100vh;
   overflow: hidden;
   background: $base-menu-background;
-  box-shadow: 2px 0 6px rgba(0, 21, 41, 0.35);
+  border-right: 1px solid $base-border-color;
+  box-shadow: none;
   transition: width $base-transition-time;
 
   &.is-collapse {
@@ -109,10 +111,33 @@ const activeMenu = computed(() => {
       border: 0;
     }
 
+    .side-menu {
+      margin-top: 10px;
+      padding-top: 6px;
+    }
+
     .el-menu-item,
     .el-submenu__title {
       height: $base-menu-item-height;
       line-height: $base-menu-item-height;
+      color: $base-menu-color !important;
+      font-weight: 500;
+      background: transparent;
+
+      .el-icon {
+        font-size: 16px;
+        color: #6b7280;
+      }
+    }
+
+    .el-menu-item.is-active,
+    .el-submenu.is-active > .el-submenu__title {
+      border: 0;
+      box-shadow: none;
+
+      .el-icon {
+        color: $base-menu-color-active;
+      }
     }
 
     .el-menu-item {

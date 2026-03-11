@@ -31,7 +31,7 @@
       <el-tabs v-model="activeTab">
         <el-tab-pane label="管理员" name="admins">
           <div class="toolbar-row">
-            <el-button type="primary" @click="openAdminDialog()">新增管理员</el-button>
+            <el-button type="success" @click="openAdminDialog()">新增管理员</el-button>
             <el-button @click="loadAdmins">刷新</el-button>
           </div>
           <el-table v-loading="adminLoading" :data="admins" border>
@@ -68,7 +68,7 @@
 
         <el-tab-pane label="角色" name="roles">
           <div class="toolbar-row">
-            <el-button type="primary" @click="openRoleDialog()">新增角色</el-button>
+            <el-button type="success" @click="openRoleDialog()">新增角色</el-button>
             <el-button @click="loadRoles">刷新</el-button>
           </div>
           <el-table v-loading="roleLoading" :data="roles" border>
@@ -118,7 +118,7 @@
 
         <el-tab-pane label="消息模板" name="templates">
           <div class="toolbar-row">
-            <el-button type="primary" @click="openTemplateDialog()">新增模板</el-button>
+            <el-button type="success" @click="openTemplateDialog()">新增模板</el-button>
             <el-button @click="loadTemplates">刷新</el-button>
           </div>
           <el-table v-loading="templateLoading" :data="templates" border>
