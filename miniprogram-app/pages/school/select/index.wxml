@@ -1,0 +1,26 @@
+<view class="page">
+  <view class="card">
+    <view class="title">欢迎使用校园跑腿</view>
+    <view class="desc">首次使用请先选择学校和校区，后续订单与跑腿服务将基于该范围进行匹配。</view>
+
+    <view class="field">
+      <view class="label">学校</view>
+      <picker mode="selector" range="{{schools}}" range-key="name" value="{{schoolIndex}}" bindchange="handleSchoolChange">
+        <view class="picker-value">{{schools[schoolIndex].name || '请选择学校'}}</view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <view class="label">校区</view>
+      <picker mode="selector" range="{{campuses}}" range-key="name" value="{{campusIndex}}" bindchange="handleCampusChange">
+        <view class="picker-value">{{campuses[campusIndex].name || '请选择校区'}}</view>
+      </picker>
+    </view>
+
+    <view wx:if="{{errorMessage}}" class="error">{{errorMessage}}</view>
+
+    <button class="confirm-btn" loading="{{submitting}}" disabled="{{loading || submitting || !schoolId || !campusId}}" bindtap="handleConfirm">
+      确认进入
+    </button>
+  </view>
+</view>

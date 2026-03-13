@@ -31,21 +31,32 @@ public class SystemAdminController extends BaseAdminController {
     }
 
     @GetMapping("/admins")
-    public ApiResponse<PageResult<Map<String, Object>>> admins(@RequestParam(defaultValue = "1") int pageNum,
+    public ApiResponse<PageResult<Map<String, Object>>> admins(HttpServletRequest request,
+                                                               @RequestParam(defaultValue = "1") int pageNum,
                                                                @RequestParam(defaultValue = "20") int pageSize) {
         List<Map<String, Object>> records = store.listAdmins().stream()
+            .filter(item -> isSuperAdmin(request) || Objects.equals(store.toLong(item.get("schoolId")), currentSchoolId(request)))
             .map(item -> {
                 Map<String, Object> result = store.cloneRecord(item);
                 result.put("roles", store.roleListByAdminId(store.toLong(item.get("id"))));
                 result.remove("password");
+                Map<String, Object> school = store.schoolById(store.toLong(item.get("schoolId")));
+                result.put("schoolName", school == null ? null : school.get("schoolName"));
                 return result;
-            }).collect(Collectors.toList());
+            })
+            .collect(Collectors.toList());
         return ApiResponse.success(PageUtils.page(records, pageNum, pageSize));
     }
 
     @PostMapping("/admins")
     public ApiResponse<Void> createAdmin(@RequestBody Map<String, Object> body, HttpServletRequest request) {
         Map<String, Object> admin = new LinkedHashMap<>(body);
+        Long schoolId = store.toLong(body.get("schoolId"));
+        if (isSuperAdmin(request)) {
+            admin.put("schoolId", schoolId);
+        } else {
+            admin.put("schoolId", currentSchoolId(request));
+        }
         admin.put("status", body.getOrDefault("status", 1));
         admin.put("createdTime", LocalDateTime.now());
         admin.put("updatedTime", LocalDateTime.now());
@@ -68,9 +79,17 @@ public class SystemAdminController extends BaseAdminController {
     @PutMapping("/admins/{id}")
     public ApiResponse<Void> updateAdmin(@PathVariable Long id, @RequestBody Map<String, Object> body, HttpServletRequest request) {
         Map<String, Object> admin = store.getById("sys_admin", id, "管理员");
+        if (!isSuperAdmin(request)) {
+            requireSchoolScope(request, store.toLong(admin.get("schoolId")), "无权修改其他学校管理员");
+        }
         body.forEach((k, v) -> {
-            if (!"id".equals(k) && !"createdTime".equals(k) && !"roleIds".equals(k)) admin.put(k, v);
+            if (!"id".equals(k) && !"createdTime".equals(k) && !"roleIds".equals(k) && !"schoolId".equals(k)) {
+                admin.put(k, v);
+            }
         });
+        if (isSuperAdmin(request) && body.containsKey("schoolId")) {
+            admin.put("schoolId", body.get("schoolId"));
+        }
         admin.put("updatedTime", LocalDateTime.now());
         store.updateRecord("sys_admin", id, admin);
         store.addOperLog(currentAdminId(request), "系统管理", "UPDATE_ADMIN", request.getRequestURI(), body, true, null);
@@ -79,7 +98,10 @@ public class SystemAdminController extends BaseAdminController {
 
     @PutMapping("/admins/{id}/roles")
     public ApiResponse<Void> assignAdminRoles(@PathVariable Long id, @RequestBody Map<String, Object> body, HttpServletRequest request) {
-        store.getById("sys_admin", id, "管理员");
+        Map<String, Object> admin = store.getById("sys_admin", id, "管理员");
+        if (!isSuperAdmin(request)) {
+            requireSchoolScope(request, store.toLong(admin.get("schoolId")), "无权修改其他学校管理员角色");
+        }
         store.listAdminRoles().stream()
             .filter(item -> Objects.equals(store.toLong(item.get("adminId")), id))
             .forEach(item -> store.deleteRecord("sys_admin_role", store.toLong(item.get("id"))));
@@ -149,7 +171,9 @@ public class SystemAdminController extends BaseAdminController {
     }
 
     @GetMapping("/menus/tree")
-    public ApiResponse<List<Map<String, Object>>> menus() { return ApiResponse.success(store.listMenus()); }
+    public ApiResponse<List<Map<String, Object>>> menus() {
+        return ApiResponse.success(store.listMenus());
+    }
 
     @GetMapping("/oper-logs")
     public ApiResponse<PageResult<Map<String, Object>>> operLogs(@RequestParam(defaultValue = "1") int pageNum,
@@ -166,14 +190,20 @@ public class SystemAdminController extends BaseAdminController {
     }
 
     @GetMapping("/params")
-    public ApiResponse<List<Map<String, Object>>> params() { return ApiResponse.success(store.listSystemParams()); }
+    public ApiResponse<List<Map<String, Object>>> params() {
+        return ApiResponse.success(store.listSystemParams());
+    }
 
     @PutMapping("/params")
     public ApiResponse<Void> updateParams(@RequestBody List<Map<String, Object>> body, HttpServletRequest request) {
         for (Map<String, Object> item : body) {
             Long id = store.toLong(item.get("id"));
             Map<String, Object> param = store.getById("sys_param", id, "系统参数");
-            item.forEach((k, v) -> { if (!"id".equals(k) && !"createdTime".equals(k)) param.put(k, v); });
+            item.forEach((k, v) -> {
+                if (!"id".equals(k) && !"createdTime".equals(k)) {
+                    param.put(k, v);
+                }
+            });
             param.put("updatedTime", LocalDateTime.now());
             store.updateRecord("sys_param", id, param);
         }
@@ -182,7 +212,9 @@ public class SystemAdminController extends BaseAdminController {
     }
 
     @GetMapping("/message-templates")
-    public ApiResponse<List<Map<String, Object>>> messageTemplates() { return ApiResponse.success(store.listMessageTemplates()); }
+    public ApiResponse<List<Map<String, Object>>> messageTemplates() {
+        return ApiResponse.success(store.listMessageTemplates());
+    }
 
     @PostMapping("/message-templates")
     public ApiResponse<Void> createMessageTemplate(@RequestBody Map<String, Object> body, HttpServletRequest request) {
@@ -198,7 +230,11 @@ public class SystemAdminController extends BaseAdminController {
     @PutMapping("/message-templates/{id}")
     public ApiResponse<Void> updateMessageTemplate(@PathVariable Long id, @RequestBody Map<String, Object> body, HttpServletRequest request) {
         Map<String, Object> template = store.getById("sys_message_template", id, "消息模板");
-        body.forEach((k, v) -> { if (!"id".equals(k) && !"createdTime".equals(k)) template.put(k, v); });
+        body.forEach((k, v) -> {
+            if (!"id".equals(k) && !"createdTime".equals(k)) {
+                template.put(k, v);
+            }
+        });
         template.put("updatedTime", LocalDateTime.now());
         store.updateRecord("sys_message_template", id, template);
         store.addOperLog(currentAdminId(request), "系统管理", "UPDATE_MESSAGE_TEMPLATE", request.getRequestURI(), body, true, null);

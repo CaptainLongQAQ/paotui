@@ -50,16 +50,36 @@ public class AuthController extends BaseAdminController {
             store.addLoginLog(store.toLong(admin.get("id")), request.username(), false, "账号已禁用");
             throw new BizException(400, "账号已禁用");
         }
+
         admin.put("lastLoginTime", LocalDateTime.now());
         admin.put("updatedTime", LocalDateTime.now());
         store.updateRecord("sys_admin", store.toLong(admin.get("id")), admin);
-        List<String> roleCodes = store.roleCodesByAdminId(store.toLong(admin.get("id")));
-        AdminSession session = new AdminSession(store.toLong(admin.get("id")), String.valueOf(admin.get("username")), String.valueOf(admin.get("nickname")), roleCodes);
+
+        Long adminId = store.toLong(admin.get("id"));
+        List<String> roleCodes = store.roleCodesByAdminId(adminId);
+        boolean superAdmin = roleCodes.contains("SUPER_ADMIN");
+        Long schoolId = superAdmin ? null : store.toLong(admin.get("schoolId"));
+        if (!superAdmin && schoolId == null) {
+            schoolId = store.listSchools().stream()
+                .map(item -> store.toLong(item.get("id")))
+                .findFirst()
+                .orElse(null);
+        }
+
+        AdminSession session = new AdminSession(
+            adminId,
+            String.valueOf(admin.get("username")),
+            String.valueOf(admin.get("nickname")),
+            roleCodes,
+            superAdmin,
+            schoolId
+        );
         String token = adminTokenService.createToken(session);
-        store.addLoginLog(store.toLong(admin.get("id")), request.username(), true, null);
+        store.addLoginLog(adminId, request.username(), true, null);
+
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("token", token);
-        data.put("userInfo", meData(admin, roleCodes));
+        data.put("userInfo", meData(admin, roleCodes, superAdmin, schoolId));
         return ApiResponse.success(data);
     }
 
@@ -67,7 +87,7 @@ public class AuthController extends BaseAdminController {
     public ApiResponse<Map<String, Object>> me(HttpServletRequest request) {
         AdminSession session = currentSession(request);
         Map<String, Object> admin = store.getById("sys_admin", session.adminId(), "管理员");
-        return ApiResponse.success(meData(admin, session.roleCodes()));
+        return ApiResponse.success(meData(admin, session.roleCodes(), session.superAdmin(), session.schoolId()));
     }
 
     @PostMapping("/logout")
@@ -92,7 +112,7 @@ public class AuthController extends BaseAdminController {
         return ApiResponse.success(null);
     }
 
-    private Map<String, Object> meData(Map<String, Object> admin, List<String> roleCodes) {
+    private Map<String, Object> meData(Map<String, Object> admin, List<String> roleCodes, boolean superAdmin, Long schoolId) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("id", admin.get("id"));
         result.put("username", admin.get("username"));
@@ -101,6 +121,10 @@ public class AuthController extends BaseAdminController {
         result.put("email", admin.get("email"));
         result.put("roleCodes", roleCodes);
         result.put("menus", store.menuListByAdminId(store.toLong(admin.get("id"))));
+        result.put("superAdmin", superAdmin);
+        result.put("schoolId", schoolId);
+        Map<String, Object> school = store.schoolById(schoolId);
+        result.put("schoolName", school == null ? null : school.get("schoolName"));
         return result;
     }
 

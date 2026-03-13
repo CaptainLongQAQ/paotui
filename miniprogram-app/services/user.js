@@ -8,6 +8,10 @@ function updateProfile(data) {
   return request({ url: '/user/profile', method: 'PUT', data })
 }
 
+function selectCampus(data) {
+  return request({ url: '/user/select-campus', method: 'PUT', data })
+}
+
 function getAddresses() {
   return request({ url: '/user/addresses' })
 }
@@ -43,6 +47,7 @@ function readMessage(id) {
 module.exports = {
   getProfile,
   updateProfile,
+  selectCampus,
   getAddresses,
   createAddress,
   updateAddress,

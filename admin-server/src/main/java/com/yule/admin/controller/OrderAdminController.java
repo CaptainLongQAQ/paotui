@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,7 +31,8 @@ public class OrderAdminController extends BaseAdminController {
     }
 
     @GetMapping
-    public ApiResponse<PageResult<Map<String, Object>>> list(@RequestParam(required = false) String orderNo,
+    public ApiResponse<PageResult<Map<String, Object>>> list(HttpServletRequest request,
+                                                             @RequestParam(required = false) String orderNo,
                                                              @RequestParam(required = false) String userPhone,
                                                              @RequestParam(required = false) String runnerPhone,
                                                              @RequestParam(required = false) String serviceType,
@@ -40,12 +42,17 @@ public class OrderAdminController extends BaseAdminController {
                                                              @RequestParam(defaultValue = "10") int pageSize) {
         String normalizedServiceType = normalize(serviceType);
         String normalizedOrderStatus = normalize(orderStatus);
+        Set<Long> campusScope = scopedCampusIdSet(request, store);
         List<Map<String, Object>> records = store.listOrders().stream()
+            .filter(item -> isSuperAdmin(request) || campusScope.contains(store.toLong(item.get("campusId"))))
             .map(store::enrichOrder)
+            .map(item -> enrichSchoolCampus(store, item))
             .filter(item -> store.containsText(item.get("orderNo"), orderNo))
             .filter(item -> store.containsText(item.get("userPhone"), userPhone))
             .filter(item -> store.containsText(item.get("runnerPhone"), runnerPhone))
-            .filter(item -> normalizedServiceType == null || Objects.equals(String.valueOf(item.get("bizType")), normalizedServiceType) || Objects.equals(String.valueOf(item.get("serviceName")), normalizedServiceType))
+            .filter(item -> normalizedServiceType == null
+                || Objects.equals(String.valueOf(item.get("bizType")), normalizedServiceType)
+                || Objects.equals(String.valueOf(item.get("serviceName")), normalizedServiceType))
             .filter(item -> normalizedOrderStatus == null || Objects.equals(String.valueOf(item.get("orderStatus")), normalizedOrderStatus))
             .filter(item -> payStatus == null || Objects.equals(store.toInt(item.get("payStatus")), payStatus))
             .sorted((a, b) -> String.valueOf(b.get("createdTime")).compareTo(String.valueOf(a.get("createdTime"))))
@@ -54,9 +61,10 @@ public class OrderAdminController extends BaseAdminController {
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<Map<String, Object>> detail(@PathVariable Long id) {
+    public ApiResponse<Map<String, Object>> detail(HttpServletRequest request, @PathVariable Long id) {
         Map<String, Object> order = store.getById("ord_order", id, "订单");
-        Map<String, Object> result = store.enrichOrder(order);
+        requireCampusScope(request, store, order.get("campusId"), "无权查看该订单");
+        Map<String, Object> result = enrichSchoolCampus(store, store.enrichOrder(order));
         result.put("logs", store.orderLogsByOrderId(id));
         result.put("paymentInfo", store.listPayments().stream().filter(item -> Objects.equals(store.toLong(item.get("orderId")), id)).findFirst().orElse(null));
         result.put("refundInfo", store.listRefunds().stream().filter(item -> Objects.equals(store.toLong(item.get("orderId")), id)).findFirst().orElse(null));
@@ -67,6 +75,15 @@ public class OrderAdminController extends BaseAdminController {
     @PostMapping("/{id}/assign")
     public ApiResponse<Void> assign(@PathVariable Long id, @RequestBody AssignRequest body, HttpServletRequest request) {
         Map<String, Object> order = store.getById("ord_order", id, "订单");
+        requireCampusScope(request, store, order.get("campusId"), "无权操作该订单");
+        if (body.runnerId() == null) {
+            throw new IllegalArgumentException("runnerId不能为空");
+        }
+        Map<String, Object> runner = store.getById("usr_runner_profile", body.runnerId(), "跑腿员");
+        if (!Objects.equals(store.toLong(runner.get("campusId")), store.toLong(order.get("campusId")))) {
+            throw new IllegalArgumentException("只能派单给同校区跑腿员");
+        }
+
         order.put("runnerId", body.runnerId());
         order.put("dispatchMode", "assign");
         order.put("orderStatus", "ACCEPTED");
@@ -82,6 +99,7 @@ public class OrderAdminController extends BaseAdminController {
     @PostMapping("/{id}/cancel")
     public ApiResponse<Void> cancel(@PathVariable Long id, @RequestBody CancelRequest body, HttpServletRequest request) {
         Map<String, Object> order = store.getById("ord_order", id, "订单");
+        requireCampusScope(request, store, order.get("campusId"), "无权操作该订单");
         String fromStatus = String.valueOf(order.get("orderStatus"));
         order.put("orderStatus", "CANCELED");
         order.put("cancelType", "平台取消");
@@ -97,6 +115,7 @@ public class OrderAdminController extends BaseAdminController {
     @PostMapping("/{id}/exception")
     public ApiResponse<Void> markException(@PathVariable Long id, @RequestBody ExceptionRequest body, HttpServletRequest request) {
         Map<String, Object> order = store.getById("ord_order", id, "订单");
+        requireCampusScope(request, store, order.get("campusId"), "无权操作该订单");
         order.put("remark", body.remark());
         order.put("updatedTime", LocalDateTime.now());
         store.updateRecord("ord_order", id, order);
@@ -106,16 +125,22 @@ public class OrderAdminController extends BaseAdminController {
     }
 
     @GetMapping("/{id}/logs")
-    public ApiResponse<List<Map<String, Object>>> logs(@PathVariable Long id) {
+    public ApiResponse<List<Map<String, Object>>> logs(HttpServletRequest request, @PathVariable Long id) {
+        Map<String, Object> order = store.getById("ord_order", id, "订单");
+        requireCampusScope(request, store, order.get("campusId"), "无权查看该订单日志");
         return ApiResponse.success(store.orderLogsByOrderId(id));
     }
 
     @GetMapping("/export")
-    public ApiResponse<List<Map<String, Object>>> export(@RequestParam(required = false) String orderStatus,
+    public ApiResponse<List<Map<String, Object>>> export(HttpServletRequest request,
+                                                         @RequestParam(required = false) String orderStatus,
                                                          @RequestParam(required = false) Integer payStatus) {
         String normalizedOrderStatus = normalize(orderStatus);
+        Set<Long> campusScope = scopedCampusIdSet(request, store);
         List<Map<String, Object>> records = store.listOrders().stream()
+            .filter(item -> isSuperAdmin(request) || campusScope.contains(store.toLong(item.get("campusId"))))
             .map(store::enrichOrder)
+            .map(item -> enrichSchoolCampus(store, item))
             .filter(item -> normalizedOrderStatus == null || Objects.equals(String.valueOf(item.get("orderStatus")), normalizedOrderStatus))
             .filter(item -> payStatus == null || Objects.equals(store.toInt(item.get("payStatus")), payStatus))
             .toList();

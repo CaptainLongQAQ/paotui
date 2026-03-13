@@ -81,6 +81,14 @@ export const approveWithdraw = (id) =>
 export const rejectWithdraw = (id, data) =>
   request({ url: `/withdraws/${id}/reject`, method: "post", data });
 
+export const getSchools = () => request({ url: "/schools", method: "get" });
+export const createSchool = (data) =>
+  request({ url: "/schools", method: "post", data });
+export const updateSchool = (id, data) =>
+  request({ url: `/schools/${id}`, method: "put", data });
+export const deleteSchool = (id) =>
+  request({ url: `/schools/${id}`, method: "delete" });
+
 export const getCampuses = () => request({ url: "/campuses", method: "get" });
 export const createCampus = (data) =>
   request({ url: "/campuses", method: "post", data });

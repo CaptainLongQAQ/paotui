@@ -2,6 +2,17 @@
   <div class="page-container">
     <el-card shadow="never">
       <el-tabs v-model="activeTab">
+        <el-tab-pane label="学校配置" name="schools">
+          <config-crud-tab
+            title="学校"
+            :columns="schoolColumns"
+            :fields="schoolFields"
+            :load="getSchools"
+            :create="wrapCreateSchool"
+            :update="wrapUpdateSchool"
+            :remove="wrapDeleteSchool"
+          />
+        </el-tab-pane>
         <el-tab-pane label="校区配置" name="campuses">
           <config-crud-tab
             title="校区"
@@ -94,6 +105,7 @@ import {
   createCampus,
   createNotice,
   createPricingRule,
+  createSchool,
   createServiceType,
   deleteArea,
   deleteBanner,
@@ -101,6 +113,7 @@ import {
   deleteCampus,
   deleteNotice,
   deletePricingRule,
+  deleteSchool,
   deleteServiceType,
   getAreas,
   getBanners,
@@ -108,6 +121,7 @@ import {
   getCampuses,
   getNotices,
   getPricingRules,
+  getSchools,
   getServiceTypes,
   updateArea,
   updateBanner,
@@ -115,21 +129,25 @@ import {
   updateCampus,
   updateNotice,
   updatePricingRule,
+  updateSchool,
   updateServiceType,
 } from "@/api/admin";
 import { buildOptions, formatDateTime, formatMoney, resolveListLabel } from "@/utils/admin";
 
-const activeTab = ref("campuses");
+const activeTab = ref("schools");
+const schoolList = ref([]);
 const campusList = ref([]);
 const areaList = ref([]);
 const serviceTypeList = ref([]);
 
 async function loadLookups() {
-  const [campusRes, areaRes, serviceTypeRes] = await Promise.all([
+  const [schoolRes, campusRes, areaRes, serviceTypeRes] = await Promise.all([
+    getSchools(),
     getCampuses(),
     getAreas(),
     getServiceTypes(),
   ]);
+  schoolList.value = schoolRes.data || [];
   campusList.value = campusRes.data || [];
   areaList.value = areaRes.data || [];
   serviceTypeList.value = serviceTypeRes.data || [];
@@ -140,23 +158,38 @@ const statusOptions = [
   { label: "停用", value: 0 },
 ];
 
+const schoolOptions = computed(() => buildOptions(schoolList.value, "schoolName", "id"));
 const campusOptions = computed(() => buildOptions(campusList.value, "campusName", "id"));
 const areaOptions = computed(() => buildOptions(areaList.value, "areaName", "id"));
 const serviceTypeOptions = computed(() => buildOptions(serviceTypeList.value, "serviceName", "id"));
 
+const schoolColumns = [
+  { prop: "schoolCode", label: "学校编码" },
+  { prop: "schoolName", label: "学校名称" },
+  { prop: "status", label: "状态", options: statusOptions },
+  { prop: "updatedTime", label: "更新时间", formatter: (_row, value) => formatDateTime(value) },
+];
+const schoolFields = [
+  { prop: "schoolName", label: "学校名称", required: true },
+  { prop: "mainCampusName", label: "主校区名称", placeholder: "不填则默认“学校名+主校区”" },
+  { prop: "cityName", label: "城市" },
+  { prop: "status", label: "状态", type: "select", options: statusOptions, defaultValue: 1 },
+];
+
 const campusColumns = [
+  { prop: "schoolId", label: "所属学校", formatter: (_row, value) => resolveListLabel(schoolOptions.value, value) },
   { prop: "campusCode", label: "校区编码" },
   { prop: "campusName", label: "校区名称" },
   { prop: "cityName", label: "城市" },
   { prop: "status", label: "状态", options: statusOptions },
   { prop: "updatedTime", label: "更新时间", formatter: (_row, value) => formatDateTime(value) },
 ];
-const campusFields = [
-  { prop: "campusCode", label: "校区编码", required: true },
+const campusFields = computed(() => [
+  { prop: "schoolId", label: "所属学校", type: "select", options: schoolOptions.value, required: true },
   { prop: "campusName", label: "校区名称", required: true },
   { prop: "cityName", label: "城市" },
   { prop: "status", label: "状态", type: "select", options: statusOptions, required: true, defaultValue: 1 },
-];
+]);
 
 const areaColumns = [
   { prop: "campusId", label: "所属校区", formatter: (_row, value) => resolveListLabel(campusOptions.value, value) },
@@ -167,7 +200,6 @@ const areaColumns = [
 ];
 const areaFields = computed(() => [
   { prop: "campusId", label: "所属校区", type: "select", options: campusOptions.value, required: true },
-  { prop: "areaCode", label: "区域编码", required: true },
   { prop: "areaName", label: "区域名称", required: true },
   { prop: "areaType", label: "区域类型", required: true },
   { prop: "sortNo", label: "排序", type: "number", defaultValue: 0 },
@@ -185,7 +217,6 @@ const buildingColumns = [
 const buildingFields = computed(() => [
   { prop: "campusId", label: "所属校区", type: "select", options: campusOptions.value, required: true },
   { prop: "areaId", label: "所属区域", type: "select", options: areaOptions.value, required: true },
-  { prop: "buildingCode", label: "楼栋编码", required: true },
   { prop: "buildingName", label: "楼栋名称", required: true },
   { prop: "buildingType", label: "楼栋类型", required: true },
   { prop: "floorCount", label: "楼层数", type: "number", defaultValue: 1 },
@@ -200,7 +231,6 @@ const serviceTypeColumns = [
   { prop: "status", label: "状态", options: statusOptions },
 ];
 const serviceTypeFields = [
-  { prop: "serviceCode", label: "服务编码", required: true },
   { prop: "serviceName", label: "服务名称", required: true },
   { prop: "sortNo", label: "排序", type: "number", defaultValue: 0 },
   { prop: "status", label: "状态", type: "select", options: statusOptions, defaultValue: 1 },
@@ -254,6 +284,10 @@ const bannerFields = [
   { prop: "sortNo", label: "排序", type: "number", defaultValue: 0 },
   { prop: "status", label: "状态", type: "select", options: statusOptions, defaultValue: 1 },
 ];
+
+async function wrapCreateSchool(data) { await createSchool(data); await loadLookups(); }
+async function wrapUpdateSchool(id, data) { await updateSchool(id, data); await loadLookups(); }
+async function wrapDeleteSchool(id) { await deleteSchool(id); await loadLookups(); }
 
 async function wrapCreateCampus(data) { await createCampus(data); await loadLookups(); }
 async function wrapUpdateCampus(id, data) { await updateCampus(id, data); await loadLookups(); }

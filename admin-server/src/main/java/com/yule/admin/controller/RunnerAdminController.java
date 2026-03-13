@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,24 +29,29 @@ public class RunnerAdminController extends BaseAdminController {
     }
 
     @GetMapping("/api/admin/runner-applies")
-    public ApiResponse<PageResult<Map<String, Object>>> applyList(@RequestParam(required = false) Integer status,
+    public ApiResponse<PageResult<Map<String, Object>>> applyList(HttpServletRequest request,
+                                                                  @RequestParam(required = false) Integer status,
                                                                   @RequestParam(required = false) String keyword,
                                                                   @RequestParam(defaultValue = "1") int pageNum,
                                                                   @RequestParam(defaultValue = "10") int pageSize) {
+        Set<Long> campusScope = scopedCampusIdSet(request, store);
         List<Map<String, Object>> records = store.listRunnerApplies().stream()
+            .filter(item -> isSuperAdmin(request) || campusScope.contains(store.toLong(item.get("campusId"))))
             .filter(item -> status == null || Objects.equals(store.toInt(item.get("status")), status))
             .filter(item -> store.containsText(item.get("realName"), keyword)
                 || store.containsText(item.get("phone"), keyword)
                 || store.containsText(item.get("studentNo"), keyword))
             .sorted((a, b) -> String.valueOf(b.get("createdTime")).compareTo(String.valueOf(a.get("createdTime"))))
+            .map(item -> enrichSchoolCampus(store, item))
             .collect(Collectors.toList());
         return ApiResponse.success(PageUtils.page(records, pageNum, pageSize));
     }
 
     @GetMapping("/api/admin/runner-applies/{id}")
-    public ApiResponse<Map<String, Object>> applyDetail(@PathVariable Long id) {
+    public ApiResponse<Map<String, Object>> applyDetail(HttpServletRequest request, @PathVariable Long id) {
         Map<String, Object> apply = store.getById("usr_runner_apply", id, "跑腿员申请");
-        Map<String, Object> result = store.cloneRecord(apply);
+        requireCampusScope(request, store, apply.get("campusId"), "无权查看该申请");
+        Map<String, Object> result = enrichSchoolCampus(store, apply);
         result.put("userInfo", store.listUsers().stream().filter(item -> Objects.equals(store.toLong(item.get("id")), store.toLong(apply.get("userId")))).findFirst().orElse(null));
         return ApiResponse.success(result);
     }
@@ -53,6 +59,7 @@ public class RunnerAdminController extends BaseAdminController {
     @PostMapping("/api/admin/runner-applies/{id}/approve")
     public ApiResponse<Void> approve(@PathVariable Long id, HttpServletRequest request) {
         Map<String, Object> apply = store.getById("usr_runner_apply", id, "跑腿员申请");
+        requireCampusScope(request, store, apply.get("campusId"), "无权审核该申请");
         apply.put("status", 1);
         apply.put("auditAdminId", currentAdminId(request));
         apply.put("auditTime", LocalDateTime.now());
@@ -97,6 +104,7 @@ public class RunnerAdminController extends BaseAdminController {
     @PostMapping("/api/admin/runner-applies/{id}/reject")
     public ApiResponse<Void> reject(@PathVariable Long id, @RequestBody RejectRequest body, HttpServletRequest request) {
         Map<String, Object> apply = store.getById("usr_runner_apply", id, "跑腿员申请");
+        requireCampusScope(request, store, apply.get("campusId"), "无权审核该申请");
         apply.put("status", 2);
         apply.put("rejectReason", body.rejectReason());
         apply.put("auditAdminId", currentAdminId(request));
@@ -108,14 +116,17 @@ public class RunnerAdminController extends BaseAdminController {
     }
 
     @GetMapping("/api/admin/runners")
-    public ApiResponse<PageResult<Map<String, Object>>> runnerList(@RequestParam(required = false) String keyword,
+    public ApiResponse<PageResult<Map<String, Object>>> runnerList(HttpServletRequest request,
+                                                                   @RequestParam(required = false) String keyword,
                                                                    @RequestParam(required = false) Integer status,
                                                                    @RequestParam(defaultValue = "1") int pageNum,
                                                                    @RequestParam(defaultValue = "10") int pageSize) {
+        Set<Long> campusScope = scopedCampusIdSet(request, store);
         List<Map<String, Object>> records = store.listRunners().stream()
+            .filter(item -> isSuperAdmin(request) || campusScope.contains(store.toLong(item.get("campusId"))))
             .filter(item -> status == null || Objects.equals(store.toInt(item.get("status")), status))
             .map(item -> {
-                Map<String, Object> result = store.cloneRecord(item);
+                Map<String, Object> result = enrichSchoolCampus(store, item);
                 Map<String, Object> user = store.listUsers().stream().filter(userItem -> Objects.equals(store.toLong(userItem.get("id")), store.toLong(item.get("userId")))).findFirst().orElse(null);
                 if (user != null) {
                     result.put("nickname", user.get("nickname"));
@@ -132,9 +143,10 @@ public class RunnerAdminController extends BaseAdminController {
     }
 
     @GetMapping("/api/admin/runners/{id}")
-    public ApiResponse<Map<String, Object>> runnerDetail(@PathVariable Long id) {
+    public ApiResponse<Map<String, Object>> runnerDetail(HttpServletRequest request, @PathVariable Long id) {
         Map<String, Object> runner = store.getById("usr_runner_profile", id, "跑腿员");
-        Map<String, Object> result = store.cloneRecord(runner);
+        requireCampusScope(request, store, runner.get("campusId"), "无权查看该跑腿员");
+        Map<String, Object> result = enrichSchoolCampus(store, runner);
         result.put("userInfo", store.listUsers().stream().filter(item -> Objects.equals(store.toLong(item.get("id")), store.toLong(runner.get("userId")))).findFirst().orElse(null));
         result.put("accountInfo", store.listRunnerAccounts().stream().filter(item -> Objects.equals(store.toLong(item.get("runnerId")), id)).findFirst().orElse(null));
         result.put("withdrawRecords", store.listWithdraws().stream().filter(item -> Objects.equals(store.toLong(item.get("runnerId")), id)).toList());
@@ -145,6 +157,7 @@ public class RunnerAdminController extends BaseAdminController {
     @PutMapping("/api/admin/runners/{id}/service-status")
     public ApiResponse<Void> updateServiceStatus(@PathVariable Long id, @RequestParam Integer serviceStatus, HttpServletRequest request) {
         Map<String, Object> runner = store.getById("usr_runner_profile", id, "跑腿员");
+        requireCampusScope(request, store, runner.get("campusId"), "无权操作该跑腿员");
         runner.put("serviceStatus", serviceStatus);
         runner.put("updatedTime", LocalDateTime.now());
         store.updateRecord("usr_runner_profile", id, runner);
@@ -155,6 +168,7 @@ public class RunnerAdminController extends BaseAdminController {
     @PostMapping("/api/admin/runners/{id}/punish")
     public ApiResponse<Void> punish(@PathVariable Long id, @RequestBody PunishRequest body, HttpServletRequest request) {
         Map<String, Object> runner = store.getById("usr_runner_profile", id, "跑腿员");
+        requireCampusScope(request, store, runner.get("campusId"), "无权操作该跑腿员");
         store.insertRecord("usr_runner_punish", store.record(
             "runnerId", id,
             "punishType", body.punishType(),

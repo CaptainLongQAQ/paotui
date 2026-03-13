@@ -49,8 +49,12 @@ public class AppRunnerController extends BaseAppController {
     @PostMapping("/apply")
     public ApiResponse<Map<String, Object>> apply(HttpServletRequest request, @RequestBody ApplyRunnerRequest body) {
         Map<String, Object> user = currentUser(request, store);
+        requireSchoolCampusSelected(request, store);
         Long userId = currentUserId(request);
-        Long campusId = body.campusId() != null ? body.campusId() : store.toLong(user.get("campusId"));
+        Long defaultCampusId = store.toLong(user.get("campusId"));
+        Long campusId = body.campusId() != null ? body.campusId() : defaultCampusId;
+        Long schoolId = store.schoolIdByCampusId(defaultCampusId);
+        ensureCampusInSchool(store, schoolId, campusId);
         LocalDateTime now = LocalDateTime.now();
 
         Map<String, Object> apply = store.insertRecord("usr_runner_apply", store.record(

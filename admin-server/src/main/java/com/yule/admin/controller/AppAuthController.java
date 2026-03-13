@@ -41,6 +41,7 @@ public class AppAuthController extends BaseAppController {
     public ApiResponse<Map<String, Object>> wechatLogin(@RequestBody(required = false) WechatLoginRequest request) {
         WechatLoginRequest body = request == null ? new WechatLoginRequest(null, null, null, null, null) : request;
         WechatSession wechatSession = weChatMiniAuthService.code2Session(body.code());
+
         Map<String, Object> user = findOrCreateUser(body, wechatSession);
         if (body.nickname() != null && !body.nickname().isBlank()) {
             user.put("nickname", body.nickname());
@@ -61,9 +62,19 @@ public class AppAuthController extends BaseAppController {
         user.put("lastLoginTime", LocalDateTime.now());
         user.put("updatedTime", LocalDateTime.now());
         store.updateRecord("usr_user", store.toLong(user.get("id")), user);
+
         ensureStarterCoupons(store.toLong(user.get("id")));
         ensureStarterMessages(store.toLong(user.get("id")));
-        AppSession session = new AppSession(store.toLong(user.get("id")), String.valueOf(user.get("nickname")), String.valueOf(user.get("phone")));
+
+        Long campusId = store.toLong(user.get("campusId"));
+        Long schoolId = store.schoolIdByCampusId(campusId);
+        AppSession session = new AppSession(
+            store.toLong(user.get("id")),
+            String.valueOf(user.get("nickname")),
+            String.valueOf(user.get("phone")),
+            schoolId,
+            campusId
+        );
         String token = appTokenService.createToken(session);
 
         Map<String, Object> data = new LinkedHashMap<>();
@@ -96,7 +107,7 @@ public class AppAuthController extends BaseAppController {
     @PostMapping("/logout")
     public ApiResponse<Void> logout(HttpServletRequest request) {
         Object token = request.getAttribute("CURRENT_APP_TOKEN");
-        if (token != null && !"DEMO_AUTO_LOGIN".equals(String.valueOf(token))) {
+        if (token != null) {
             appTokenService.remove(String.valueOf(token));
         }
         return ApiResponse.success(null);
@@ -124,8 +135,6 @@ public class AppAuthController extends BaseAppController {
             }
         }
 
-        Map<String, Object> campus = store.listCampuses().stream().filter(item -> active(item, store)).findFirst().orElse(null);
-        Long campusId = campus == null ? 1L : store.toLong(campus.get("id"));
         return store.insertRecord("usr_user", store.record(
             "userNo", store.nextCode("U"),
             "nickname", request.nickname() == null || request.nickname().isBlank() ? "微信用户" : request.nickname(),
@@ -134,7 +143,7 @@ public class AppAuthController extends BaseAppController {
             "gender", request.gender() == null ? 0 : request.gender(),
             "wechatOpenid", wechatSession.openId(),
             "wechatUnionid", wechatSession.unionId(),
-            "campusId", campusId,
+            "campusId", null,
             "userType", "student",
             "status", 1,
             "lastLoginTime", LocalDateTime.now(),
@@ -156,11 +165,18 @@ public class AppAuthController extends BaseAppController {
         data.put("userType", user.get("userType"));
         data.put("status", user.get("status"));
         data.put("lastLoginTime", user.get("lastLoginTime"));
+
+        Long campusId = store.toLong(user.get("campusId"));
+        Long schoolId = store.schoolIdByCampusId(campusId);
         Map<String, Object> campus = store.listCampuses().stream()
-            .filter(item -> Objects.equals(store.toLong(item.get("id")), store.toLong(user.get("campusId"))))
+            .filter(item -> Objects.equals(store.toLong(item.get("id")), campusId))
             .findFirst()
             .orElse(null);
-        data.put("campusName", campus == null ? "默认校区" : campus.get("campusName"));
+        Map<String, Object> school = store.schoolById(schoolId);
+        data.put("schoolId", schoolId);
+        data.put("schoolName", school == null ? null : school.get("schoolName"));
+        data.put("campusName", campus == null ? null : campus.get("campusName"));
+        data.put("selectionCompleted", schoolId != null && campusId != null);
         data.put("runnerStatus", resolveRunnerStatus(store.toLong(user.get("id"))));
         return data;
     }

@@ -43,7 +43,7 @@
       </view>
       <view class="runner-nav-card" data-url="/pages/runner/order-list/index" bindtap="handleGo">
         <view class="runner-nav-card__icon">单</view>
-        <view class="section-title runner-nav-card__title">我的订单</view>
+        <view class="section-title runner-nav-card__title">我的跑单</view>
         <view class="caption">查看已接订单与处理进度</view>
       </view>
       <view class="runner-nav-card" data-url="/pages/runner/income/index" bindtap="handleGo">

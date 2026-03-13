@@ -34,6 +34,7 @@ public class AppOrderController extends BaseAppController {
 
     @GetMapping("/order/create-config")
     public ApiResponse<Map<String, Object>> createConfig(HttpServletRequest request) {
+        requireSchoolCampusSelected(request, store);
         return ApiResponse.success(Map.of(
             "addresses", store.listUserAddresses().stream().filter(item -> Objects.equals(store.toLong(item.get("userId")), currentUserId(request))).map(this::miniAddress).toList(),
             "serviceTypes", store.listServiceTypes().stream().filter(item -> active(item, store)).map(this::miniServiceType).toList()
@@ -42,6 +43,7 @@ public class AppOrderController extends BaseAppController {
 
     @PostMapping("/order/calc-fee")
     public ApiResponse<Map<String, Object>> calcFee(HttpServletRequest request, @RequestBody CalcFeeRequest body) {
+        requireSchoolCampusSelected(request, store);
         return ApiResponse.success(calcFeeData(currentUser(request, store), body));
     }
 
@@ -267,6 +269,7 @@ public class AppOrderController extends BaseAppController {
 
     private Map<String, Object> createOrder(HttpServletRequest request, String bizType, CreateOrderRequest body) {
         Map<String, Object> user = currentUser(request, store);
+        requireSchoolCampusSelected(request, store);
         Map<String, Object> serviceType = serviceTypeByBizType(store, bizType);
         Map<String, Object> fee = calcFeeData(user, new CalcFeeRequest(bizType, body.weight(), body.isUrgent(), body.isNight(), body.couponAmount(), body.baseFee(), body.urgentFee()));
         Map<String, Object> order = store.insertRecord("ord_order", store.record(

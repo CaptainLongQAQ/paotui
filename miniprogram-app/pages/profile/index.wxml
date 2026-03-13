@@ -9,6 +9,7 @@
         <view class="profile-copy">
           <view class="headline profile-name">{{profile.nickname || '微信用户'}}</view>
           <view class="section-desc mt-16">{{profile.phone || '暂未绑定手机号'}}</view>
+          <view class="section-desc mt-16">{{profile.schoolName || '未选择学校'}} {{profile.campusName || ''}}</view>
           <view class="profile-status mt-16">
             <van-tag custom-class="v-tag">{{runnerStatusText}}</van-tag>
             <text class="caption">跑腿员状态</text>
@@ -24,9 +25,9 @@
           <view class="metric-label">优惠券</view>
           <view class="metric-value">{{summary.couponCount}}</view>
         </view>
-        <view class="metric-card">
-          <view class="metric-label">账号状态</view>
-          <view class="metric-value profile-state">正常</view>
+        <view class="metric-card metric-card--click" data-url="/pages/school/select/index" bindtap="handleGo">
+          <view class="metric-label">学校校区</view>
+          <view class="metric-value profile-state">切换</view>
         </view>
       </view>
     </view>
@@ -36,9 +37,7 @@
       <view class="section-desc mt-16">订单、地址与优惠权益管理</view>
       <view class="menu-list mt-24">
         <view class="menu-item" data-url="/pages/order/list/index" bindtap="handleGo">
-          <view class="menu-icon">
-            <image class="menu-icon__img" src="./icons/menu-order.png" mode="aspectFit" />
-          </view>
+          <view class="menu-icon"><image class="menu-icon__img" src="./icons/menu-order.png" mode="aspectFit" /></view>
           <view class="menu-main">
             <view class="section-title menu-title">我的订单</view>
             <view class="caption">查看订单全流程</view>
@@ -46,9 +45,7 @@
           <view class="menu-arrow">></view>
         </view>
         <view class="menu-item" data-url="/pages/address/list/index" bindtap="handleGo">
-          <view class="menu-icon">
-            <image class="menu-icon__img" src="./icons/menu-address.png" mode="aspectFit" />
-          </view>
+          <view class="menu-icon"><image class="menu-icon__img" src="./icons/menu-address.png" mode="aspectFit" /></view>
           <view class="menu-main">
             <view class="section-title menu-title">收送地址</view>
             <view class="caption">维护常用地址</view>
@@ -56,9 +53,7 @@
           <view class="menu-arrow">></view>
         </view>
         <view class="menu-item" data-url="/pages/coupon/index" bindtap="handleGo">
-          <view class="menu-icon">
-            <image class="menu-icon__img" src="./icons/menu-coupon.png" mode="aspectFit" />
-          </view>
+          <view class="menu-icon"><image class="menu-icon__img" src="./icons/menu-coupon.png" mode="aspectFit" /></view>
           <view class="menu-main">
             <view class="section-title menu-title">优惠券</view>
             <view class="caption">可用权益与领券记录</view>
@@ -73,9 +68,7 @@
       <view class="section-desc mt-16">申请跑腿员并管理接单与收益</view>
       <view class="menu-list mt-24">
         <view class="menu-item" data-url="/pages/runner/entry/index" bindtap="handleGo">
-          <view class="menu-icon">
-            <image class="menu-icon__img" src="./icons/menu-runner.png" mode="aspectFit" />
-          </view>
+          <view class="menu-icon"><image class="menu-icon__img" src="./icons/menu-runner.png" mode="aspectFit" /></view>
           <view class="menu-main">
             <view class="section-title menu-title">跑腿员中心</view>
             <view class="caption">大厅、已接单与收益管理</view>

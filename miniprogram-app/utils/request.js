@@ -14,19 +14,6 @@ function buildExtraHeaders(requestUrl) {
   return {}
 }
 
-function getErrorMessage(payload, statusCode) {
-  if (payload && payload.message) {
-    return payload.message
-  }
-  if (statusCode >= 500) {
-    return '后端服务异常，请稍后重试'
-  }
-  if (statusCode >= 400) {
-    return `请求失败（${statusCode}）`
-  }
-  return '请求失败，请稍后重试'
-}
-
 function normalizePayload(rawData) {
   if (rawData && typeof rawData === 'object') {
     return rawData
@@ -51,6 +38,30 @@ function normalizePayload(rawData) {
   }
 
   return {}
+}
+
+function getErrorMessage(payload, statusCode) {
+  if (payload && payload.message) {
+    return payload.message
+  }
+  if (statusCode >= 500) {
+    return '后端服务异常，请稍后重试'
+  }
+  if (statusCode >= 400) {
+    return `请求失败（${statusCode}）`
+  }
+  return '请求失败，请稍后重试'
+}
+
+function handleBusinessRedirect(error) {
+  if (!error) return
+  if (error.statusCode === 401) {
+    wx.reLaunch({ url: '/pages/login/index' })
+    return
+  }
+  if (error.code === 409 && /学校|校区/.test(error.message || '')) {
+    wx.reLaunch({ url: '/pages/school/select/index' })
+  }
 }
 
 function request(options = {}) {
@@ -84,16 +95,18 @@ function request(options = {}) {
           ...payload,
           statusCode: res.statusCode,
           requestUrl,
-          message: getErrorMessage(payload, res.statusCode),
+          message: getErrorMessage(payload, res.statusCode)
         }
         wx.showToast({ title: error.message, icon: 'none' })
+        handleBusinessRedirect(error)
         reject(error)
       },
       fail(error) {
         const timeout = error && error.errMsg && error.errMsg.includes('timeout')
-        const message = timeout ? '请求超时，请检查后端服务是否启动' : '网络连接失败，请稍后重试'
+        const message = timeout ? '请求超时，请检查后端服务是否可用' : '网络连接失败，请稍后重试'
+        const wrappedError = { ...error, message }
         wx.showToast({ title: message, icon: 'none' })
-        reject({ ...error, message })
+        reject(wrappedError)
       }
     })
   })

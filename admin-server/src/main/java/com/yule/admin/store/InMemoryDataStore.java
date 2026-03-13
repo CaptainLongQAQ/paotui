@@ -39,6 +39,7 @@ public class InMemoryDataStore {
     public List<Map<String, Object>> listRoleMenus() { return listTable("sys_role_menu"); }
     public List<Map<String, Object>> listLoginLogs() { return listTable("sys_login_log"); }
     public List<Map<String, Object>> listOperLogs() { return listTable("sys_oper_log"); }
+    public List<Map<String, Object>> listSchools() { return listTable("base_school"); }
     public List<Map<String, Object>> listCampuses() { return listTable("base_campus"); }
     public List<Map<String, Object>> listAreas() { return listTable("base_area"); }
     public List<Map<String, Object>> listBuildings() { return listTable("base_building"); }
@@ -205,6 +206,41 @@ public class InMemoryDataStore {
         return roleListByAdminId(adminId).stream().map(item -> String.valueOf(item.get("roleCode"))).toList();
     }
 
+    public Map<String, Object> schoolById(Long schoolId) {
+        if (schoolId == null) {
+            return null;
+        }
+        return listSchools().stream()
+            .filter(item -> Objects.equals(toLong(item.get("id")), schoolId))
+            .findFirst()
+            .orElse(null);
+    }
+
+    public Long schoolIdByCampusId(Long campusId) {
+        if (campusId == null) {
+            return null;
+        }
+        return listCampuses().stream()
+            .filter(item -> Objects.equals(toLong(item.get("id")), campusId))
+            .map(item -> toLong(item.get("schoolId")))
+            .findFirst()
+            .orElse(null);
+    }
+
+    public List<Long> campusIdsBySchoolId(Long schoolId) {
+        return listCampuses().stream()
+            .filter(item -> schoolId == null || Objects.equals(toLong(item.get("schoolId")), schoolId))
+            .map(item -> toLong(item.get("id")))
+            .toList();
+    }
+
+    public boolean campusBelongsSchool(Long campusId, Long schoolId) {
+        if (campusId == null || schoolId == null) {
+            return false;
+        }
+        return Objects.equals(schoolIdByCampusId(campusId), schoolId);
+    }
+
     public List<Map<String, Object>> menuListByAdminId(Long adminId) {
         List<Long> roleIds = listAdminRoles().stream()
             .filter(item -> Objects.equals(toLong(item.get("adminId")), adminId))
@@ -317,8 +353,8 @@ public class InMemoryDataStore {
     }
 
     public void seedDemoDataIfNeeded() {
+        seedBaseConfigWithSchool();
         seedSystem();
-        seedBaseConfig();
         seedBizData();
     }
 
@@ -340,9 +376,10 @@ public class InMemoryDataStore {
             insertRecord("sys_menu", record("parentId", 0L, "menuType", "MENU", "menuName", "绯荤粺绠＄悊", "permissionCode", "system:view", "path", "/system", "component", "SystemPage", "icon", "Tools", "sortNo", 9, "visible", 1, "status", 1, "createdTime", now(), "updatedTime", now(), "deleted", 0));
         }
         if (countTable("sys_admin") == 0) {
-            Map<String, Object> admin = insertRecord("sys_admin", record("username", "admin", "password", "admin123456", "nickname", "超级管理员", "phone", "13800000000", "email", "admin@yule.com", "status", 1, "lastLoginTime", now().minusDays(1), "remark", "系统初始化账号", "createdTime", now(), "updatedTime", now(), "deleted", 0));
-            Map<String, Object> operator = insertRecord("sys_admin", record("username", "operator", "password", "operator123", "nickname", "运营管理员", "phone", "13800000001", "email", "operator@yule.com", "status", 1, "lastLoginTime", now().minusHours(10), "remark", "运营账号", "createdTime", now(), "updatedTime", now(), "deleted", 0));
-            Map<String, Object> finance = insertRecord("sys_admin", record("username", "finance", "password", "finance123", "nickname", "财务管理员", "phone", "13800000002", "email", "finance@yule.com", "status", 1, "lastLoginTime", now().minusHours(6), "remark", "财务账号", "createdTime", now(), "updatedTime", now(), "deleted", 0));
+            Long defaultSchoolId = defaultSchoolId();
+            Map<String, Object> admin = insertRecord("sys_admin", record("username", "admin", "password", "admin123456", "nickname", "超级管理员", "phone", "13800000000", "email", "admin@yule.com", "schoolId", null, "status", 1, "lastLoginTime", now().minusDays(1), "remark", "系统初始化账号", "createdTime", now(), "updatedTime", now(), "deleted", 0));
+            Map<String, Object> operator = insertRecord("sys_admin", record("username", "operator", "password", "operator123", "nickname", "运营管理员", "phone", "13800000001", "email", "operator@yule.com", "schoolId", defaultSchoolId, "status", 1, "lastLoginTime", now().minusHours(10), "remark", "运营账号", "createdTime", now(), "updatedTime", now(), "deleted", 0));
+            Map<String, Object> finance = insertRecord("sys_admin", record("username", "finance", "password", "finance123", "nickname", "财务管理员", "phone", "13800000002", "email", "finance@yule.com", "schoolId", defaultSchoolId, "status", 1, "lastLoginTime", now().minusHours(6), "remark", "财务账号", "createdTime", now(), "updatedTime", now(), "deleted", 0));
             Map<String, Object> superRole = listRoles().stream().filter(item -> "SUPER_ADMIN".equals(item.get("roleCode"))).findFirst().orElse(null);
             Map<String, Object> operatorRole = listRoles().stream().filter(item -> "OPERATOR".equals(item.get("roleCode"))).findFirst().orElse(null);
             Map<String, Object> financeRole = listRoles().stream().filter(item -> "FINANCE".equals(item.get("roleCode"))).findFirst().orElse(null);
@@ -371,6 +408,16 @@ public class InMemoryDataStore {
     }
 
     private void seedBaseConfig() {
+        if (countTable("base_school") == 0) {
+            insertRecord("base_school", record(
+                "schoolCode", "YULE_MAIN",
+                "schoolName", "默认校园",
+                "status", 1,
+                "createdTime", now(),
+                "updatedTime", now(),
+                "deleted", 0
+            ));
+        }
         if (countTable("base_campus") == 0) {
             Map<String, Object> campus = insertRecord("base_campus", record("campusCode", "MAIN", "campusName", "主校区", "cityName", "上海", "status", 1, "createdTime", now(), "updatedTime", now(), "deleted", 0));
             insertRecord("base_area", record("campusId", campus.get("id"), "areaCode", "DORM_NORTH", "areaName", "北区宿舍", "areaType", "宿舍区", "sortNo", 1, "status", 1, "createdTime", now(), "updatedTime", now(), "deleted", 0));
@@ -397,6 +444,21 @@ public class InMemoryDataStore {
             insertRecord("base_pricing_rule", record("campusId", campus.get("id"), "serviceTypeId", express == null ? null : express.get("id"), "ruleName", "快递代取标准", "baseFee", 3.0, "distanceFeeJson", "[{\"distance\":1000,\"fee\":0}]", "weightFeeJson", "[{\"weight\":5,\"fee\":0}]", "floorFeeJson", "[{\"floor\":3,\"fee\":1}]", "nightFee", 1.0, "peakFee", 1.0, "urgentFee", 2.0, "minAmount", 3.0, "status", 1, "effectiveStartTime", now().minusDays(30), "effectiveEndTime", now().plusYears(1), "createdTime", now(), "updatedTime", now(), "deleted", 0));
             insertRecord("base_pricing_rule", record("campusId", campus.get("id"), "serviceTypeId", takeout == null ? null : takeout.get("id"), "ruleName", "澶栧崠浠ｆ嬁鏍囧噯", "baseFee", 4.0, "distanceFeeJson", "[]", "weightFeeJson", "[]", "floorFeeJson", "[{\"floor\":3,\"fee\":1}]", "nightFee", 1.0, "peakFee", 1.0, "urgentFee", 2.0, "minAmount", 4.0, "status", 1, "effectiveStartTime", now().minusDays(30), "effectiveEndTime", now().plusYears(1), "createdTime", now(), "updatedTime", now(), "deleted", 0));
         }
+    }
+
+    private void seedBaseConfigWithSchool() {
+        seedBaseConfig();
+        Long schoolId = defaultSchoolId();
+        if (schoolId == null) {
+            return;
+        }
+        listCampuses().stream()
+            .filter(item -> item.get("schoolId") == null)
+            .forEach(item -> {
+                item.put("schoolId", schoolId);
+                item.put("updatedTime", now());
+                updateRecord("base_campus", toLong(item.get("id")), item);
+            });
     }
 
     private void seedBizData() {
@@ -478,6 +540,13 @@ public class InMemoryDataStore {
             insertRecord("sys_param", record("paramKey", "order.auto.cancel.minutes", "paramValue", "15", "paramName", "订单自动取消分钟数", "remark", "超时未支付自动取消", "createdTime", now(), "updatedTime", now()));
             insertRecord("sys_param", record("paramKey", "withdraw.min.amount", "paramValue", "10", "paramName", "最低提现金额", "remark", "提现门槛", "createdTime", now(), "updatedTime", now()));
         }
+    }
+
+    private Long defaultSchoolId() {
+        return listSchools().stream()
+            .map(item -> toLong(item.get("id")))
+            .findFirst()
+            .orElse(null);
     }
 
     private Map<String, Object> toCamelMap(Map<String, Object> source) {

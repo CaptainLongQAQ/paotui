@@ -37,6 +37,7 @@ public class AppHomeUserController extends BaseAppController {
     public ApiResponse<Map<String, Object>> home(HttpServletRequest request) {
         Long userId = currentUserId(request);
         Map<String, Object> user = currentUser(request, store);
+
         List<Map<String, Object>> banners = store.listBanners().stream()
             .filter(item -> active(item, store))
             .sorted((a, b) -> Integer.compare(store.toInt(a.get("sortNo")), store.toInt(b.get("sortNo"))))
@@ -53,29 +54,53 @@ public class AppHomeUserController extends BaseAppController {
             .sorted((a, b) -> Integer.compare(store.toInt(a.get("sortNo")), store.toInt(b.get("sortNo"))))
             .map(this::miniServiceType)
             .toList();
+
         long processingOrders = store.listOrders().stream()
             .filter(item -> Objects.equals(store.toLong(item.get("userId")), userId))
             .filter(item -> List.of("WAIT_PAY", "WAIT_ACCEPT", "ACCEPTED", "IN_PROGRESS", "WAIT_CONFIRM", "AFTER_SALE").contains(String.valueOf(item.get("orderStatus"))))
             .count();
         long coupons = currentUserCoupons(userId).stream().filter(item -> "UNUSED".equals(item.get("status"))).count();
+
+        Long campusId = store.toLong(user.get("campusId"));
         Map<String, Object> campus = store.listCampuses().stream()
-            .filter(item -> Objects.equals(store.toLong(item.get("id")), store.toLong(user.get("campusId"))))
+            .filter(item -> Objects.equals(store.toLong(item.get("id")), campusId))
             .findFirst()
-            .orElseGet(() -> store.listCampuses().stream().filter(item -> active(item, store)).findFirst().orElse(null));
+            .orElse(null);
+        Long schoolId = campus == null ? null : store.toLong(campus.get("schoolId"));
+        Map<String, Object> school = schoolId == null ? null : store.schoolById(schoolId);
+
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("banners", banners);
         data.put("notices", notices);
         data.put("serviceTypes", serviceTypes);
-        data.put("campus", campus == null ? Map.of() : Map.of("id", campus.get("id"), "name", campus.get("campusName")));
+        data.put("school", school == null ? Map.of() : Map.of("id", school.get("id"), "name", school.get("schoolName"), "code", school.get("schoolCode")));
+        data.put("campus", campus == null ? Map.of() : Map.of("id", campus.get("id"), "name", campus.get("campusName"), "schoolId", campus.get("schoolId")));
+        data.put("selectionCompleted", schoolId != null && campusId != null);
         data.put("stats", Map.of("processingOrders", processingOrders, "coupons", coupons));
         return ApiResponse.success(data);
     }
 
+    @GetMapping("/base/schools")
+    public ApiResponse<List<Map<String, Object>>> schools() {
+        return ApiResponse.success(store.listSchools().stream()
+            .filter(item -> active(item, store))
+            .map(item -> Map.of("id", item.get("id"), "code", item.get("schoolCode"), "name", item.get("schoolName")))
+            .toList());
+    }
+
     @GetMapping("/base/campuses")
-    public ApiResponse<List<Map<String, Object>>> campuses() {
+    public ApiResponse<List<Map<String, Object>>> campuses(@RequestParam(required = false) Long schoolId) {
         return ApiResponse.success(store.listCampuses().stream()
             .filter(item -> active(item, store))
-            .map(item -> Map.of("id", item.get("id"), "name", item.get("campusName"), "cityName", item.get("cityName")))
+            .filter(item -> schoolId == null || Objects.equals(store.toLong(item.get("schoolId")), schoolId))
+            .map(item -> {
+                Map<String, Object> campus = new LinkedHashMap<>();
+                campus.put("id", item.get("id"));
+                campus.put("schoolId", item.get("schoolId"));
+                campus.put("name", item.get("campusName"));
+                campus.put("cityName", item.get("cityName"));
+                return campus;
+            })
             .toList());
     }
 
@@ -96,7 +121,16 @@ public class AppHomeUserController extends BaseAppController {
             .filter(item -> active(item, store))
             .filter(item -> campusId == null || Objects.equals(store.toLong(item.get("campusId")), campusId))
             .filter(item -> areaId == null || Objects.equals(store.toLong(item.get("areaId")), areaId))
-            .map(item -> Map.of("id", item.get("id"), "campusId", item.get("campusId"), "areaId", item.get("areaId"), "name", item.get("buildingName"), "type", item.get("buildingType"), "addressDetail", item.get("addressDetail")))
+            .map(item -> {
+                Map<String, Object> building = new LinkedHashMap<>();
+                building.put("id", item.get("id"));
+                building.put("campusId", item.get("campusId"));
+                building.put("areaId", item.get("areaId"));
+                building.put("name", item.get("buildingName"));
+                building.put("type", item.get("buildingType"));
+                building.put("addressDetail", item.get("addressDetail"));
+                return building;
+            })
             .toList());
     }
 
@@ -118,18 +152,25 @@ public class AppHomeUserController extends BaseAppController {
     @GetMapping("/user/profile")
     public ApiResponse<Map<String, Object>> profile(HttpServletRequest request) {
         Map<String, Object> user = currentUser(request, store);
+        Long campusId = store.toLong(user.get("campusId"));
         Map<String, Object> campus = store.listCampuses().stream()
-            .filter(item -> Objects.equals(store.toLong(item.get("id")), store.toLong(user.get("campusId"))))
+            .filter(item -> Objects.equals(store.toLong(item.get("id")), campusId))
             .findFirst()
             .orElse(null);
+        Long schoolId = campus == null ? null : store.toLong(campus.get("schoolId"));
+        Map<String, Object> school = schoolId == null ? null : store.schoolById(schoolId);
+
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("id", user.get("id"));
         data.put("nickname", user.get("nickname"));
         data.put("avatarUrl", user.get("avatarUrl"));
         data.put("phone", user.get("phone"));
         data.put("gender", user.get("gender"));
-        data.put("campusId", user.get("campusId"));
-        data.put("campusName", campus == null ? "默认校区" : campus.get("campusName"));
+        data.put("schoolId", schoolId);
+        data.put("schoolName", school == null ? null : school.get("schoolName"));
+        data.put("campusId", campusId);
+        data.put("campusName", campus == null ? null : campus.get("campusName"));
+        data.put("selectionCompleted", schoolId != null && campusId != null);
         data.put("status", user.get("status"));
         data.put("runnerStatus", resolveRunnerStatus(currentUserId(request)));
         data.put("addressCount", store.listUserAddresses().stream().filter(item -> Objects.equals(store.toLong(item.get("userId")), currentUserId(request))).count());
@@ -139,11 +180,39 @@ public class AppHomeUserController extends BaseAppController {
     @PutMapping("/user/profile")
     public ApiResponse<Map<String, Object>> updateProfile(HttpServletRequest request, @RequestBody UpdateProfileRequest body) {
         Map<String, Object> user = currentUser(request, store);
-        if (body.nickname() != null && !body.nickname().isBlank()) user.put("nickname", body.nickname());
-        if (body.phone() != null && !body.phone().isBlank()) user.put("phone", body.phone());
-        if (body.gender() != null) user.put("gender", body.gender());
-        if (body.avatarUrl() != null) user.put("avatarUrl", body.avatarUrl());
-        if (body.campusId() != null) user.put("campusId", body.campusId());
+        if (body.nickname() != null && !body.nickname().isBlank()) {
+            user.put("nickname", body.nickname());
+        }
+        if (body.phone() != null && !body.phone().isBlank()) {
+            user.put("phone", body.phone());
+        }
+        if (body.gender() != null) {
+            user.put("gender", body.gender());
+        }
+        if (body.avatarUrl() != null) {
+            user.put("avatarUrl", body.avatarUrl());
+        }
+        if (body.campusId() != null) {
+            Long targetCampusId = body.campusId();
+            Long targetSchoolId = store.schoolIdByCampusId(targetCampusId);
+            if (targetSchoolId == null) {
+                throw new BizException("校区不存在");
+            }
+            user.put("campusId", targetCampusId);
+        }
+        user.put("updatedTime", LocalDateTime.now());
+        store.updateRecord("usr_user", currentUserId(request), user);
+        return profile(request);
+    }
+
+    @PutMapping("/user/select-campus")
+    public ApiResponse<Map<String, Object>> selectCampus(HttpServletRequest request, @RequestBody SelectCampusRequest body) {
+        if (body.schoolId() == null || body.campusId() == null) {
+            throw new BizException("学校和校区不能为空");
+        }
+        ensureCampusInSchool(store, body.schoolId(), body.campusId());
+        Map<String, Object> user = currentUser(request, store);
+        user.put("campusId", body.campusId());
         user.put("updatedTime", LocalDateTime.now());
         store.updateRecord("usr_user", currentUserId(request), user);
         return profile(request);
@@ -163,9 +232,15 @@ public class AppHomeUserController extends BaseAppController {
     public ApiResponse<Map<String, Object>> createAddress(HttpServletRequest request, @RequestBody AddressRequest body) {
         Map<String, Object> user = currentUser(request, store);
         Long campusId = body.campusId() != null ? body.campusId() : store.toLong(user.get("campusId"));
+        Long schoolId = store.schoolIdByCampusId(campusId);
+        if (schoolId == null) {
+            throw new BizException("请先选择学校和校区");
+        }
         Map<String, Object> building = resolveOrCreateBuilding(campusId, body.building());
         boolean makeDefault = store.listUserAddresses().stream().noneMatch(item -> Objects.equals(store.toLong(item.get("userId")), currentUserId(request)) && store.toInt(item.get("isDefault")) == 1);
-        if (makeDefault) clearDefaultAddress(currentUserId(request));
+        if (makeDefault) {
+            clearDefaultAddress(currentUserId(request));
+        }
         Map<String, Object> created = store.insertRecord("usr_user_address", store.record(
             "userId", currentUserId(request),
             "campusId", campusId,
@@ -188,6 +263,9 @@ public class AppHomeUserController extends BaseAppController {
     public ApiResponse<Map<String, Object>> updateAddress(HttpServletRequest request, @PathVariable Long id, @RequestBody AddressRequest body) {
         Map<String, Object> address = ownedAddress(id, currentUserId(request));
         Long campusId = body.campusId() != null ? body.campusId() : store.toLong(address.get("campusId"));
+        if (store.schoolIdByCampusId(campusId) == null) {
+            throw new BizException("校区不存在");
+        }
         Map<String, Object> building = resolveOrCreateBuilding(campusId, body.building());
         address.put("campusId", campusId);
         address.put("areaId", building.get("areaId"));
@@ -230,7 +308,9 @@ public class AppHomeUserController extends BaseAppController {
     public ApiResponse<Map<String, Object>> receiveCoupon(HttpServletRequest request, @PathVariable Long templateId) {
         Map<String, Object> template = store.getById("mkt_coupon_template", templateId, "优惠券模板");
         LocalDateTime expireTime = store.toLocalDateTime(template.get("validEndTime"));
-        if (expireTime == null) expireTime = LocalDateTime.now().plusDays(30);
+        if (expireTime == null) {
+            expireTime = LocalDateTime.now().plusDays(30);
+        }
         Map<String, Object> created = store.insertRecord("mkt_user_coupon", store.record(
             "couponTemplateId", templateId,
             "userId", currentUserId(request),
@@ -282,7 +362,9 @@ public class AppHomeUserController extends BaseAppController {
             Map<String, Object> template = store.listCouponTemplates().stream().filter(item -> active(item, store)).findFirst().orElse(null);
             if (template != null) {
                 LocalDateTime expireTime = store.toLocalDateTime(template.get("validEndTime"));
-                if (expireTime == null) expireTime = LocalDateTime.now().plusDays(30);
+                if (expireTime == null) {
+                    expireTime = LocalDateTime.now().plusDays(30);
+                }
                 store.insertRecord("mkt_user_coupon", store.record(
                     "couponTemplateId", template.get("id"),
                     "userId", userId,
@@ -320,16 +402,23 @@ public class AppHomeUserController extends BaseAppController {
         return store.listTable("mkt_user_coupon").stream()
             .filter(item -> Objects.equals(store.toLong(item.get("userId")), userId))
             .map(item -> {
-                Map<String, Object> template = store.listCouponTemplates().stream().filter(tpl -> Objects.equals(store.toLong(tpl.get("id")), store.toLong(item.get("couponTemplateId")))).findFirst().orElse(null);
+                Map<String, Object> template = store.listCouponTemplates().stream()
+                    .filter(tpl -> Objects.equals(store.toLong(tpl.get("id")), store.toLong(item.get("couponTemplateId"))))
+                    .findFirst()
+                    .orElse(null);
                 return miniCoupon(item, template);
             })
             .toList();
     }
 
     private Map<String, Object> resolveOrCreateBuilding(Long campusId, String buildingName) {
-        if (buildingName == null || buildingName.isBlank()) throw new BizException("楼栋不能为空");
+        if (buildingName == null || buildingName.isBlank()) {
+            throw new BizException("楼栋不能为空");
+        }
         Map<String, Object> existed = resolveBuildingByText(buildingName, campusId);
-        if (existed != null) return existed;
+        if (existed != null) {
+            return existed;
+        }
         Map<String, Object> area = store.listAreas().stream()
             .filter(item -> active(item, store))
             .filter(item -> Objects.equals(store.toLong(item.get("campusId")), campusId))
@@ -363,13 +452,17 @@ public class AppHomeUserController extends BaseAppController {
     }
 
     private Map<String, Object> resolveBuildingByText(String text, Long campusId) {
-        if (text == null || text.isBlank()) return null;
+        if (text == null || text.isBlank()) {
+            return null;
+        }
         String keyword = text.trim().toLowerCase(Locale.ROOT);
         return store.listBuildings().stream()
             .filter(item -> active(item, store))
             .filter(item -> campusId == null || Objects.equals(store.toLong(item.get("campusId")), campusId))
-            .filter(item -> String.valueOf(item.get("buildingName")).toLowerCase(Locale.ROOT).contains(keyword) || keyword.contains(String.valueOf(item.get("buildingName")).toLowerCase(Locale.ROOT)))
-            .findFirst().orElse(null);
+            .filter(item -> String.valueOf(item.get("buildingName")).toLowerCase(Locale.ROOT).contains(keyword)
+                || keyword.contains(String.valueOf(item.get("buildingName")).toLowerCase(Locale.ROOT)))
+            .findFirst()
+            .orElse(null);
     }
 
     private void clearDefaultAddress(Long userId) {
@@ -472,6 +565,9 @@ public class AppHomeUserController extends BaseAppController {
     }
 
     public record UpdateProfileRequest(String nickname, String phone, Integer gender, String avatarUrl, Long campusId) {
+    }
+
+    public record SelectCampusRequest(Long schoolId, Long campusId) {
     }
 
     public record AddressRequest(@NotBlank(message = "联系人不能为空") String name,

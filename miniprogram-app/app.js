@@ -4,10 +4,14 @@ App({
   globalData: {
     user: null,
     runnerStatus: 'NOT_APPLIED',
-    currentCampusId: 1,
+    currentCampusId: null,
+    currentSchoolId: null,
     orderListPreset: null,
   },
   onLaunch() {
-    this.globalData.user = getProfile()
+    const profile = getProfile()
+    this.globalData.user = profile
+    this.globalData.currentCampusId = profile && profile.campusId ? profile.campusId : null
+    this.globalData.currentSchoolId = profile && profile.schoolId ? profile.schoolId : null
   },
 })

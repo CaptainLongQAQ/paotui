@@ -2,13 +2,14 @@
   <view class="card card-hero home-hero">
     <view class="row-between home-hero__top">
       <view class="home-hero__copy">
-        <view class="eyebrow">校园即配</view>
+        <view class="eyebrow">校园即时配送</view>
         <view class="headline mt-16">校园跑腿服务</view>
         <view class="section-desc mt-16">校园内即时代取代送与自定义服务，安全高效。</view>
+        <view class="section-desc mt-16">{{currentSchoolName}}</view>
       </view>
       <view class="campus-pill" bindtap="handleChooseCampus">
-        <view class="caption">校区</view>
-        <view class="campus-pill__value">{{currentCampusName || '主校区'}}</view>
+        <view class="caption">当前校区</view>
+        <view class="campus-pill__value">{{currentCampusName || '请选择校区'}}</view>
       </view>
     </view>
     <view class="metric-grid mt-24">
@@ -22,7 +23,7 @@
       </view>
       <view class="metric-card">
         <view class="metric-label">服务项</view>
-        <view class="metric-value">{{homeData.stats.totalServices || 0}}</view>
+        <view class="metric-value">{{homeData.serviceTypes.length || 0}}</view>
       </view>
     </view>
   </view>

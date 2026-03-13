@@ -1,6 +1,7 @@
 {
   "pages": [
     "pages/login/index",
+    "pages/school/select/index",
     "pages/home/index",
     "pages/order/list/index",
     "pages/runner/entry/index",

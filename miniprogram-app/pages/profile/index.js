@@ -49,25 +49,23 @@ Page({
     }
     this.setData({ loading: true, loadError: '' })
     try {
-      await ensureSession()
-      if (!getToken()) {
+      const session = await ensureSession()
+      if (!session || !session.user) {
         this.setData({ profile: null, runnerStatus: 'NOT_APPLIED' })
         return
       }
+      if (!session.user.selectionCompleted) {
+        wx.reLaunch({ url: '/pages/school/select/index' })
+        return
+      }
+
       const result = await Promise.all([
-        getProfile().catch(function () {
-          return { data: {} }
-        }),
-        getRunnerStatus().catch(function () {
-          return { data: { status: 'NOT_APPLIED' } }
-        }),
-        getOrderList().catch(function () {
-          return { data: [] }
-        }),
-        getCoupons().catch(function () {
-          return { data: [] }
-        })
+        getProfile().catch(() => ({ data: {} })),
+        getRunnerStatus().catch(() => ({ data: { status: 'NOT_APPLIED' } })),
+        getOrderList().catch(() => ({ data: [] })),
+        getCoupons().catch(() => ({ data: [] }))
       ])
+
       const profile = (result[0] && result[0].data) || {}
       const runnerStatus = ((result[1] && result[1].data) || {}).status || 'NOT_APPLIED'
       const orderList = Array.isArray(result[2] && result[2].data) ? result[2].data : []

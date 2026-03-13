@@ -27,6 +27,37 @@ public abstract class BaseAppController {
         return store.getById("usr_user", currentUserId(request), "用户");
     }
 
+    protected Long currentCampusId(HttpServletRequest request, InMemoryDataStore store) {
+        Map<String, Object> user = currentUser(request, store);
+        return store.toLong(user.get("campusId"));
+    }
+
+    protected Long currentSchoolId(HttpServletRequest request, InMemoryDataStore store) {
+        Long sessionSchoolId = currentSession(request).schoolId();
+        if (sessionSchoolId != null) {
+            return sessionSchoolId;
+        }
+        Long campusId = currentCampusId(request, store);
+        if (campusId == null) {
+            return null;
+        }
+        return store.schoolIdByCampusId(campusId);
+    }
+
+    protected void requireSchoolCampusSelected(HttpServletRequest request, InMemoryDataStore store) {
+        Long schoolId = currentSchoolId(request, store);
+        Long campusId = currentCampusId(request, store);
+        if (schoolId == null || campusId == null) {
+            throw new BizException(409, "请先选择学校和校区");
+        }
+    }
+
+    protected void ensureCampusInSchool(InMemoryDataStore store, Long schoolId, Long campusId) {
+        if (schoolId == null || campusId == null || !store.campusBelongsSchool(campusId, schoolId)) {
+            throw new BizException(400, "校区不属于当前学校");
+        }
+    }
+
     protected Map<String, Object> currentRunnerProfile(HttpServletRequest request, InMemoryDataStore store) {
         return store.listRunners().stream()
             .filter(item -> Objects.equals(store.toLong(item.get("userId")), currentUserId(request)))

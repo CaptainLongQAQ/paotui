@@ -1,6 +1,7 @@
 package com.yule.admin.controller;
 
 import com.yule.admin.common.ApiResponse;
+import com.yule.admin.common.BizException;
 import com.yule.admin.common.PageResult;
 import com.yule.admin.common.PageUtils;
 import com.yule.admin.store.InMemoryDataStore;
@@ -9,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,11 +31,14 @@ public class ComplaintAdminController extends BaseAdminController {
     }
 
     @GetMapping
-    public ApiResponse<PageResult<Map<String, Object>>> list(@RequestParam(required = false) Integer status,
+    public ApiResponse<PageResult<Map<String, Object>>> list(HttpServletRequest request,
+                                                             @RequestParam(required = false) Integer status,
                                                              @RequestParam(required = false) String keyword,
                                                              @RequestParam(defaultValue = "1") int pageNum,
                                                              @RequestParam(defaultValue = "10") int pageSize) {
+        Set<Long> campusScope = scopedCampusIdSet(request, store);
         List<Map<String, Object>> records = store.listComplaints().stream()
+            .filter(item -> complaintInScope(item, request, campusScope))
             .filter(item -> status == null || Objects.equals(store.toInt(item.get("status")), status))
             .filter(item -> store.containsText(item.get("complaintNo"), keyword)
                 || store.containsText(item.get("complaintType"), keyword)
@@ -44,9 +49,10 @@ public class ComplaintAdminController extends BaseAdminController {
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<Map<String, Object>> detail(@PathVariable Long id) {
+    public ApiResponse<Map<String, Object>> detail(HttpServletRequest request, @PathVariable Long id) {
         Map<String, Object> complaint = store.getById("afs_complaint", id, "售后单");
-        var result = store.cloneRecord(complaint);
+        requireComplaintScope(request, complaint);
+        Map<String, Object> result = store.cloneRecord(complaint);
         result.put("orderInfo", store.listOrders().stream().filter(item -> Objects.equals(store.toLong(item.get("id")), store.toLong(complaint.get("orderId")))).map(store::enrichOrder).findFirst().orElse(null));
         result.put("logs", store.complaintLogsByComplaintId(id));
         return ApiResponse.success(result);
@@ -55,6 +61,7 @@ public class ComplaintAdminController extends BaseAdminController {
     @PostMapping("/{id}/handle")
     public ApiResponse<Void> handle(@PathVariable Long id, @RequestBody HandleComplaintRequest body, HttpServletRequest request) {
         Map<String, Object> complaint = store.getById("afs_complaint", id, "售后单");
+        requireComplaintScope(request, complaint);
         complaint.put("status", body.status());
         complaint.put("responsibilityType", body.responsibilityType());
         complaint.put("resultDesc", body.resultDesc());
@@ -89,10 +96,33 @@ public class ComplaintAdminController extends BaseAdminController {
 
     @PostMapping("/{id}/logs")
     public ApiResponse<Void> addLog(@PathVariable Long id, @RequestBody ComplaintLogRequest body, HttpServletRequest request) {
-        store.getById("afs_complaint", id, "售后单");
+        Map<String, Object> complaint = store.getById("afs_complaint", id, "售后单");
+        requireComplaintScope(request, complaint);
         store.insertRecord("afs_complaint_log", store.record("complaintId", id, "operRole", "admin", "operUserId", currentAdminId(request), "content", body.content(), "attachment", body.attachment(), "createdTime", LocalDateTime.now()));
         store.addOperLog(currentAdminId(request), "售后管理", "ADD_COMPLAINT_LOG", request.getRequestURI(), body.content(), true, null);
         return ApiResponse.success(null);
+    }
+
+    private boolean complaintInScope(Map<String, Object> complaint, HttpServletRequest request, Set<Long> campusScope) {
+        if (isSuperAdmin(request)) {
+            return true;
+        }
+        Map<String, Object> order = store.listOrders().stream()
+            .filter(item -> Objects.equals(store.toLong(item.get("id")), store.toLong(complaint.get("orderId"))))
+            .findFirst()
+            .orElse(null);
+        if (order == null) {
+            return false;
+        }
+        return campusScope.contains(store.toLong(order.get("campusId")));
+    }
+
+    private void requireComplaintScope(HttpServletRequest request, Map<String, Object> complaint) {
+        Map<String, Object> order = store.listOrders().stream()
+            .filter(item -> Objects.equals(store.toLong(item.get("id")), store.toLong(complaint.get("orderId"))))
+            .findFirst()
+            .orElseThrow(() -> new BizException("关联订单不存在"));
+        requireCampusScope(request, store, order.get("campusId"), "无权操作该售后单");
     }
 
     public record HandleComplaintRequest(Integer status, String responsibilityType, String resultDesc, Double compensationAmount, Double refundAmount) {

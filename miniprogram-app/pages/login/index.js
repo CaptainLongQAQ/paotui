@@ -17,7 +17,11 @@ Page({
     try {
       const session = await ensureSession()
       if (session && session.user) {
-        wx.switchTab({ url: '/pages/home/index' })
+        if (session.user.selectionCompleted) {
+          wx.switchTab({ url: '/pages/home/index' })
+        } else {
+          wx.reLaunch({ url: '/pages/school/select/index' })
+        }
       }
     } catch (error) {
       this.setData({ errorMessage: '\u767b\u5f55\u6001\u5931\u6548\uff0c\u8bf7\u91cd\u65b0\u767b\u5f55' })
@@ -41,9 +45,14 @@ Page({
         const gender = typeof userInfo.gender === 'number' ? userInfo.gender : 0
         this.setData({ loading: true, errorMessage: '' })
         try {
-          await loginByWechat({ nickname, avatarUrl, gender })
+          const result = await loginByWechat({ nickname, avatarUrl, gender })
           wx.showToast({ title: '\u767b\u5f55\u6210\u529f', icon: 'success' })
-          wx.switchTab({ url: '/pages/home/index' })
+          const user = (result && result.user) || {}
+          if (user.selectionCompleted) {
+            wx.switchTab({ url: '/pages/home/index' })
+          } else {
+            wx.reLaunch({ url: '/pages/school/select/index' })
+          }
         } catch (error) {
           const errorMessage = (error && (error.errMsg || error.message)) || '\u767b\u5f55\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5'
           this.setData({ errorMessage })

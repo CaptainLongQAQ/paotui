@@ -1,9 +1,12 @@
-const { getHomeData, getCampuses } = require('../../services/home.js')
-const { go, showError } = require('../../utils/helpers.js')
+const { getHomeData, getCampusesBySchool } = require('../../services/home.js')
+const { selectCampus } = require('../../services/user.js')
+const { setProfile } = require('../../utils/store.js')
+const { go, showError, showSuccess } = require('../../utils/helpers.js')
 
 Page({
   data: {
     loading: false,
+    switchingCampus: false,
     homeData: {
       banners: [],
       notices: [],
@@ -11,7 +14,10 @@ Page({
       stats: {}
     },
     campuses: [],
-    currentCampusName: '主校区'
+    currentCampusName: '请选择校区',
+    currentSchoolName: '请选择学校',
+    currentSchoolId: null,
+    currentCampusId: null
   },
   onShow() {
     this.fetchData()
@@ -19,10 +25,16 @@ Page({
   async fetchData() {
     this.setData({ loading: true })
     try {
-      const result = await Promise.all([getHomeData(), getCampuses()])
-      const homeRes = result[0] || { data: {} }
-      const campusRes = result[1] || { data: [] }
+      const homeRes = await getHomeData()
       const homeData = homeRes.data || {}
+      if (!homeData.selectionCompleted) {
+        wx.reLaunch({ url: '/pages/school/select/index' })
+        return
+      }
+      const school = homeData.school || {}
+      const campus = homeData.campus || {}
+      const campusRes = await getCampusesBySchool(school.id)
+      const campuses = campusRes.data || []
       this.setData({
         homeData: {
           banners: homeData.banners || [],
@@ -30,8 +42,11 @@ Page({
           serviceTypes: homeData.serviceTypes || [],
           stats: homeData.stats || {}
         },
-        campuses: campusRes.data || [],
-        currentCampusName: (homeData.campus || {}).name || '主校区'
+        campuses,
+        currentCampusName: campus.name || '请选择校区',
+        currentSchoolName: school.name || '请选择学校',
+        currentSchoolId: school.id || null,
+        currentCampusId: campus.id || null
       })
     } catch (error) {
       showError((error && error.message) || '加载首页数据失败')
@@ -41,12 +56,35 @@ Page({
   },
   handleChooseCampus() {
     const itemList = (this.data.campuses || []).map((item) => item.name)
-    if (!itemList.length) return
+    if (!itemList.length || this.data.switchingCampus) return
     wx.showActionSheet({
       itemList,
-      success: ({ tapIndex }) => {
+      success: async ({ tapIndex }) => {
         const target = this.data.campuses[tapIndex]
-        this.setData({ currentCampusName: target ? target.name : this.data.currentCampusName })
+        if (!target || Number(target.id) === Number(this.data.currentCampusId)) return
+        this.setData({ switchingCampus: true })
+        try {
+          const response = await selectCampus({
+            schoolId: this.data.currentSchoolId,
+            campusId: target.id
+          })
+          const profile = response.data || {}
+          setProfile(profile)
+          const app = getApp()
+          app.globalData.user = profile
+          app.globalData.currentSchoolId = profile.schoolId
+          app.globalData.currentCampusId = profile.campusId
+          this.setData({
+            currentCampusId: target.id,
+            currentCampusName: target.name
+          })
+          showSuccess('校区已切换')
+          this.fetchData()
+        } catch (error) {
+          showError((error && error.message) || '切换校区失败')
+        } finally {
+          this.setData({ switchingCampus: false })
+        }
       }
     })
   },
