@@ -1,0 +1,36 @@
+<view class="container stack lottery-records-page">
+  <view class="card">
+    <view class="chip-row">
+      <view class="chip {{activeTab === 'draw' ? 'chip--active' : ''}}" data-tab="draw" bindtap="handleSwitchTab">抽奖记录</view>
+      <view class="chip {{activeTab === 'win' ? 'chip--active' : ''}}" data-tab="win" bindtap="handleSwitchTab">中奖记录</view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{activeTab === 'draw'}}">
+    <view class="section-title">我的抽奖记录</view>
+    <view wx:if="{{drawRecords.length}}" class="record-list mt-24">
+      <view class="record-item" wx:for="{{drawRecords}}" wx:key="id">
+        <view class="record-main">
+          <view class="section-title record-title">{{item.prizeName}}</view>
+          <view class="caption">{{item.createdTime}}</view>
+        </view>
+        <view class="{{item.isWin ? 'record-win' : 'caption'}}">{{item.isWin ? '已中奖' : '未中奖'}}</view>
+      </view>
+    </view>
+    <van-empty wx:else image="search" description="暂无抽奖记录" custom-class="v-empty" />
+  </view>
+
+  <view class="card" wx:if="{{activeTab === 'win'}}">
+    <view class="section-title">我的中奖记录</view>
+    <view wx:if="{{winRecords.length}}" class="record-list mt-24">
+      <view class="record-item" wx:for="{{winRecords}}" wx:key="id">
+        <view class="record-main">
+          <view class="section-title record-title">{{item.prizeName}}</view>
+          <view class="caption">{{item.createdTime}}</view>
+        </view>
+        <view class="caption">{{item.deliverPayload || '待发放'}}</view>
+      </view>
+    </view>
+    <van-empty wx:else image="search" description="暂无中奖记录" custom-class="v-empty" />
+  </view>
+</view>

@@ -65,6 +65,13 @@ public class InMemoryDataStore {
     public List<Map<String, Object>> listCouponTemplates() { return listTable("mkt_coupon_template"); }
     public List<Map<String, Object>> listUserCoupons() { return listTable("mkt_user_coupon"); }
     public List<Map<String, Object>> listCouponIssueLogs() { return listTable("mkt_coupon_issue_log"); }
+    public List<Map<String, Object>> listPointAccounts() { return listTable("mkt_point_account"); }
+    public List<Map<String, Object>> listPointLedgers() { return listTable("mkt_point_ledger"); }
+    public List<Map<String, Object>> listPointSignInRecords() { return listTable("mkt_point_sign_in_record"); }
+    public List<Map<String, Object>> listLotteryActivities() { return listTable("mkt_lottery_activity"); }
+    public List<Map<String, Object>> listLotteryPrizes() { return listTable("mkt_lottery_prize"); }
+    public List<Map<String, Object>> listLotteryDrawRecords() { return listTable("mkt_lottery_draw_record"); }
+    public List<Map<String, Object>> listLotteryWinRecords() { return listTable("mkt_lottery_win_record"); }
     public List<Map<String, Object>> listRunnerPunishments() { return listTable("usr_runner_punish"); }
     public List<Map<String, Object>> listSystemParams() { return listTable("sys_param"); }
     public List<Map<String, Object>> listMessageTemplates() { return listTable("sys_message_template"); }

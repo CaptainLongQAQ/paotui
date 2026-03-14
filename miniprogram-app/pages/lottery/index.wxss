@@ -1,0 +1,143 @@
+@import "../../styles/vant-theme.wxss";
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.chip {
+  min-height: 56rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cfd7cf;
+  font-size: 24rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+}
+
+.chip--active {
+  background: rgba(25, 195, 125, 0.2);
+  border-color: rgba(25, 195, 125, 0.45);
+  color: #19c37d;
+}
+
+.lottery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14rpx;
+}
+
+.draw-action {
+  display: flex;
+  justify-content: center;
+}
+
+.draw-action__btn {
+  width: 72%;
+}
+
+.lottery-cell {
+  min-height: 132rpx;
+  border-radius: 18rpx;
+  padding: 16rpx 12rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.lottery-cell--active {
+  background: linear-gradient(145deg, rgba(25, 195, 125, 0.24), rgba(184, 137, 69, 0.2));
+  border-color: rgba(25, 195, 125, 0.7);
+  box-shadow: 0 10rpx 26rpx rgba(25, 195, 125, 0.25);
+  transform: translateY(-2rpx) scale(1.02);
+}
+
+.lottery-cell__name {
+  font-size: 24rpx;
+  color: var(--text-primary);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.lottery-cell__desc {
+  margin-top: 6rpx;
+  font-size: 20rpx;
+  color: var(--text-tertiary);
+}
+
+.lottery-result-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(4rpx);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx;
+}
+
+.lottery-result-dialog {
+  width: 100%;
+  max-width: 640rpx;
+  border-radius: 30rpx;
+  padding: 42rpx 32rpx 30rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 22rpx 58rpx rgba(0, 0, 0, 0.38);
+  text-align: center;
+}
+
+.lottery-result-dialog--win {
+  background: linear-gradient(160deg, rgba(25, 195, 125, 0.24) 0%, rgba(184, 137, 69, 0.2) 100%);
+}
+
+.lottery-result-dialog--miss {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.04) 100%);
+}
+
+.lottery-result-badge {
+  display: inline-block;
+  min-height: 52rpx;
+  line-height: 52rpx;
+  border-radius: 999rpx;
+  padding: 0 24rpx;
+  background: rgba(255, 255, 255, 0.18);
+  color: #f7f3eb;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.lottery-result-title {
+  margin-top: 22rpx;
+  color: #ffffff;
+  font-size: 36rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.lottery-result-desc {
+  margin-top: 16rpx;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 25rpx;
+  line-height: 1.7;
+}
+
+.lottery-result-points {
+  margin-top: 12rpx;
+  color: #f1e2c6;
+  font-size: 24rpx;
+}
+
+.lottery-result-btn {
+  margin-top: 28rpx !important;
+  width: 100%;
+}

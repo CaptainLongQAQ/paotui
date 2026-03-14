@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "抽奖记录",
+  "usingComponents": {
+    "van-empty": "/miniprogram_npm/@vant/weapp/empty/index"
+  }
+}

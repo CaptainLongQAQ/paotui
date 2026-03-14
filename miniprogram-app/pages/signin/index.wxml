@@ -1,0 +1,47 @@
+<view class="container stack signin-page">
+  <view class="card card-hero">
+    <view class="eyebrow">每日签到</view>
+    <view class="row-between mt-16">
+      <view class="headline">{{overview.availablePoints}}</view>
+      <view class="section-desc">当前积分</view>
+    </view>
+    <view class="metric-grid mt-24">
+      <view class="metric-card">
+        <view class="metric-label">连续签到</view>
+        <view class="metric-value">{{status.continuousDays}}</view>
+      </view>
+      <view class="metric-card">
+        <view class="metric-label">累计签到</view>
+        <view class="metric-value">{{status.totalSignedDays}}</view>
+      </view>
+      <view class="metric-card">
+        <view class="metric-label">今日奖励</view>
+        <view class="metric-value">+{{status.todayRewardPoints}}</view>
+      </view>
+    </view>
+    <view class="caption mt-24" wx:if="{{status.lastSignDate}}">最近签到：{{status.lastSignDate}}</view>
+    <van-button
+      custom-class="{{status.signedToday ? 'v-btn-light mt-24' : 'v-btn-primary mt-24'}}"
+      loading="{{signing}}"
+      disabled="{{signing || status.signedToday}}"
+      bind:click="handleSignIn"
+    >
+      {{status.signedToday ? '今日已签到，明天再来' : '立即签到领取积分'}}
+    </van-button>
+  </view>
+
+  <view class="card">
+    <view class="section-title">签到记录</view>
+    <view class="section-desc mt-16">仅展示最近14天</view>
+    <view wx:if="{{records.length}}" class="record-list mt-24">
+      <view class="record-item" wx:for="{{records}}" wx:key="id">
+        <view>
+          <view class="section-title record-date">{{item.signDate}}</view>
+          <view class="caption">连续第{{item.continuousDays}}天</view>
+        </view>
+        <view class="record-points">+{{item.rewardPoints}}</view>
+      </view>
+    </view>
+    <van-empty wx:else image="search" description="暂无签到记录" custom-class="v-empty" />
+  </view>
+</view>

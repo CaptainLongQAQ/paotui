@@ -1,0 +1,57 @@
+@import "../../../styles/vant-theme.wxss";
+
+.chip-row {
+  display: flex;
+  gap: 16rpx;
+}
+
+.chip {
+  flex: 1;
+  min-height: 64rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cfd7cf;
+  font-size: 24rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+}
+
+.chip--active {
+  background: rgba(25, 195, 125, 0.2);
+  border-color: rgba(25, 195, 125, 0.45);
+  color: #19c37d;
+}
+
+.record-list {
+  display: grid;
+  gap: 14rpx;
+}
+
+.record-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 20rpx 0;
+}
+
+.record-item + .record-item {
+  border-top: 1rpx solid rgba(255, 255, 255, 0.05);
+}
+
+.record-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.record-title {
+  font-size: 28rpx;
+}
+
+.record-win {
+  color: var(--brand-green);
+  font-size: 28rpx;
+  font-weight: 700;
+}

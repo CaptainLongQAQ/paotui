@@ -60,6 +60,30 @@
           </view>
           <view class="menu-extra">{{summary.couponCount}}</view>
         </view>
+        <view class="menu-item" data-url="/pages/points/index" bindtap="handleGo">
+          <view class="menu-icon"><image class="menu-icon__img" src="./icons/menu-coupon.png" mode="aspectFit" /></view>
+          <view class="menu-main">
+            <view class="section-title menu-title">积分中心</view>
+            <view class="caption">查看积分余额与积分流水</view>
+          </view>
+          <view class="menu-extra">{{summary.pointCount}}</view>
+        </view>
+        <view class="menu-item" data-url="/pages/signin/index" bindtap="handleGo">
+          <view class="menu-icon"><image class="menu-icon__img" src="./icons/menu-coupon.png" mode="aspectFit" /></view>
+          <view class="menu-main">
+            <view class="section-title menu-title">每日签到</view>
+            <view class="caption">签到领积分，提升抽奖机会</view>
+          </view>
+          <view class="menu-arrow">></view>
+        </view>
+        <view class="menu-item" data-url="/pages/lottery/index" bindtap="handleGo">
+          <view class="menu-icon"><image class="menu-icon__img" src="./icons/menu-coupon.png" mode="aspectFit" /></view>
+          <view class="menu-main">
+            <view class="section-title menu-title">积分抽奖</view>
+            <view class="caption">使用积分参与抽奖活动</view>
+          </view>
+          <view class="menu-extra">{{summary.pointCount}}</view>
+        </view>
       </view>
     </view>
 

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "积分抽奖",
+  "usingComponents": {
+    "van-button": "/miniprogram_npm/@vant/weapp/button/index",
+    "van-empty": "/miniprogram_npm/@vant/weapp/empty/index"
+  }
+}

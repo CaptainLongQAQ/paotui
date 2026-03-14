@@ -1,0 +1,71 @@
+<view class="container stack lottery-page">
+  <view class="card card-hero">
+    <view class="row-between">
+      <view>
+        <view class="eyebrow">积分抽奖</view>
+        <view class="headline mt-16">{{points}}</view>
+        <view class="section-desc mt-16">当前可用积分</view>
+      </view>
+      <van-button custom-class="v-btn-light v-btn-small" bind:click="handleGoRecords">我的记录</van-button>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">活动选择</view>
+    <view class="chip-row mt-24">
+      <view
+        wx:for="{{activities}}"
+        wx:key="id"
+        class="chip {{currentActivityId == item.id ? 'chip--active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="handleSwitchActivity"
+      >
+        {{item.activityName}}
+      </view>
+    </view>
+    <van-empty wx:if="{{!activities.length}}" image="search" description="暂无可参与的抽奖活动" custom-class="v-empty" />
+  </view>
+
+  <view wx:if="{{currentActivity}}" class="card">
+    <view class="section-title">{{currentActivity.activityName}}</view>
+    <view class="section-desc mt-16">单次消耗：{{currentActivity.costPoints}} 积分</view>
+    <view class="section-desc mt-16">活动时间：{{currentActivity.startTime}} ~ {{currentActivity.endTime}}</view>
+
+    <view class="lottery-grid mt-24">
+      <view
+        wx:for="{{displayPrizes}}"
+        wx:key="id"
+        class="lottery-cell {{activePrizeIndex === index ? 'lottery-cell--active' : ''}}"
+      >
+        <view class="lottery-cell__name">{{item.prizeName}}</view>
+        <view class="lottery-cell__desc">{{item.subTitle}}</view>
+      </view>
+    </view>
+
+    <view class="draw-action mt-24">
+      <van-button
+        custom-class="v-btn-primary draw-action__btn"
+        loading="{{drawing}}"
+        disabled="{{drawing || resultPopupVisible}}"
+        bind:click="handleDraw"
+      >
+        {{drawing ? '抽奖中...' : '立即抽奖'}}
+      </van-button>
+    </view>
+  </view>
+
+  <view wx:if="{{resultPopupVisible}}" class="lottery-result-mask">
+    <view
+      class="lottery-result-dialog {{resultPopup.isWin ? 'lottery-result-dialog--win' : 'lottery-result-dialog--miss'}}"
+      catchtap="noop"
+    >
+      <view class="lottery-result-badge">{{resultPopup.isWin ? '🎉 恭喜中奖' : '再接再厉'}}</view>
+      <view class="lottery-result-title">
+        {{resultPopup.isWin ? (resultPopup.prizeName || '神秘奖品') : '本次未中奖'}}
+      </view>
+      <view class="lottery-result-desc">{{resultPopup.message}}</view>
+      <view class="lottery-result-points">当前积分：{{resultPopup.availablePoints}}</view>
+      <van-button custom-class="v-btn-primary lottery-result-btn" bind:click="handleCloseResultPopup">我知道了</van-button>
+    </view>
+  </view>
+</view>

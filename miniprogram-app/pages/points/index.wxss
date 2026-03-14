@@ -1,0 +1,45 @@
+@import "../../styles/vant-theme.wxss";
+
+.points-page .card-hero {
+  overflow: visible;
+}
+
+.sign-actions {
+  width: 220rpx;
+}
+
+.sign-btn {
+  width: 100%;
+}
+
+.menu-list {
+  display: grid;
+  gap: 14rpx;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 20rpx 0;
+}
+
+.menu-item + .menu-item {
+  border-top: 1rpx solid rgba(255, 255, 255, 0.05);
+}
+
+.menu-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-title {
+  font-size: 28rpx;
+}
+
+.record-plus {
+  color: var(--brand-green);
+  font-size: 28rpx;
+  font-weight: 700;
+}

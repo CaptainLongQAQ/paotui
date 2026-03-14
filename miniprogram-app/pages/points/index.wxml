@@ -1,0 +1,59 @@
+<view class="container stack points-page">
+  <view class="card card-hero">
+    <view class="row-between">
+      <view>
+        <view class="eyebrow">积分账户</view>
+        <view class="headline mt-16">{{overview.availablePoints}}</view>
+        <view class="section-desc mt-16">当前可用积分</view>
+      </view>
+      <view class="sign-actions">
+        <van-button
+          custom-class="{{signStatus.signedToday ? 'v-btn-light v-btn-small sign-btn' : 'v-btn-primary v-btn-small sign-btn'}}"
+          loading="{{signLoading}}"
+          disabled="{{signLoading || signStatus.signedToday}}"
+          bind:click="handleSignIn"
+        >
+          {{signStatus.signedToday ? '今日已签到' : '立即签到'}}
+        </van-button>
+        <van-button custom-class="v-btn-ghost v-btn-small sign-btn mt-16" bind:click="handleGoSignIn">
+          签到明细
+        </van-button>
+      </view>
+    </view>
+    <view class="metric-grid mt-24">
+      <view class="metric-card">
+        <view class="metric-label">连续签到</view>
+        <view class="metric-value">{{signStatus.continuousDays}}</view>
+      </view>
+      <view class="metric-card">
+        <view class="metric-label">累计签到</view>
+        <view class="metric-value">{{signStatus.totalSignedDays}}</view>
+      </view>
+      <view class="metric-card">
+        <view class="metric-label">今日可得</view>
+        <view class="metric-value">+{{signStatus.todayRewardPoints}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="row-between">
+      <view class="section-title">积分流水</view>
+      <view class="caption">最近30条</view>
+    </view>
+    <block wx:if="{{records.length}}">
+      <view class="menu-list mt-24">
+        <view class="menu-item" wx:for="{{records}}" wx:key="id">
+          <view class="menu-main">
+            <view class="section-title menu-title">{{item.remark || item.bizType}}</view>
+            <view class="caption">{{item.createdTime}}</view>
+          </view>
+          <view class="{{item.pointsDelta > 0 ? 'record-plus' : 'caption'}}">
+            {{item.pointsDelta > 0 ? '+' : ''}}{{item.pointsDelta}}
+          </view>
+        </view>
+      </view>
+    </block>
+    <van-empty wx:else image="search" description="暂无积分流水" custom-class="v-empty" />
+  </view>
+</view>

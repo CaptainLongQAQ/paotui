@@ -169,7 +169,7 @@ module.exports = {
       ),
     }),
     new HtmlRspackPlugin({
-      template: "./public/index.html",
+      template: resolve("public/index.html"),
       filename: "index.html",
       title: title || "vue-admin-better",
       inject: "body",

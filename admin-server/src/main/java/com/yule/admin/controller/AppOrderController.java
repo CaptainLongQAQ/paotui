@@ -2,6 +2,7 @@ package com.yule.admin.controller;
 
 import com.yule.admin.common.ApiResponse;
 import com.yule.admin.common.BizException;
+import com.yule.admin.service.PointLotteryService;
 import com.yule.admin.store.InMemoryDataStore;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.NotBlank;
@@ -27,9 +28,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class AppOrderController extends BaseAppController {
 
     private final InMemoryDataStore store;
+    private final PointLotteryService pointLotteryService;
 
-    public AppOrderController(InMemoryDataStore store) {
+    public AppOrderController(InMemoryDataStore store, PointLotteryService pointLotteryService) {
         this.store = store;
+        this.pointLotteryService = pointLotteryService;
     }
 
     @GetMapping("/order/create-config")
@@ -125,6 +128,18 @@ public class AppOrderController extends BaseAppController {
         order.put("finishTime", LocalDateTime.now());
         store.updateRecord("ord_order", store.toLong(order.get("id")), order);
         settleRunnerIncome(order);
+        int finishReward = pointLotteryService.intRule("point.order.finish", 10);
+        if (finishReward > 0) {
+            pointLotteryService.awardPoints(
+                currentUserId(request),
+                currentSchoolId(request, store),
+                currentCampusId(request, store),
+                finishReward,
+                "ORDER_FINISH",
+                String.valueOf(orderId),
+                "订单完成奖励积分"
+            );
+        }
         return ApiResponse.success(null);
     }
 
@@ -165,6 +180,18 @@ public class AppOrderController extends BaseAppController {
         ));
         markCouponUsed(currentUserId(request), body.orderId(), store.toDouble(order.get("discountAmount")));
         updateOrderStatus(order, "WAIT_ACCEPT", "user", currentUserId(request), String.valueOf(currentUser(request, store).get("nickname")), "订单支付成功", null);
+        int payReward = pointLotteryService.intRule("point.order.pay", 0);
+        if (payReward > 0) {
+            pointLotteryService.awardPoints(
+                currentUserId(request),
+                currentSchoolId(request, store),
+                currentCampusId(request, store),
+                payReward,
+                "ORDER_PAY",
+                String.valueOf(body.orderId()),
+                "订单支付奖励积分"
+            );
+        }
         return ApiResponse.success(Map.of("paid", true, "orderId", body.orderId()));
     }
 

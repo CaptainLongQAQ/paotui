@@ -180,6 +180,35 @@ export const getUserCouponPage = (params) =>
 export const exportUserCoupons = (params) =>
   request({ url: "/coupon-users/export", method: "get", params });
 
+export const getLotteryActivities = (params) =>
+  request({ url: "/lottery/activities", method: "get", params });
+export const createLotteryActivity = (data) =>
+  request({ url: "/lottery/activities", method: "post", data });
+export const updateLotteryActivity = (id, data) =>
+  request({ url: `/lottery/activities/${id}`, method: "put", data });
+export const deleteLotteryActivity = (id) =>
+  request({ url: `/lottery/activities/${id}`, method: "delete" });
+
+export const getLotteryPrizes = (params) =>
+  request({ url: "/lottery/prizes", method: "get", params });
+export const createLotteryPrize = (data) =>
+  request({ url: "/lottery/prizes", method: "post", data });
+export const updateLotteryPrize = (id, data) =>
+  request({ url: `/lottery/prizes/${id}`, method: "put", data });
+export const deleteLotteryPrize = (id) =>
+  request({ url: `/lottery/prizes/${id}`, method: "delete" });
+
+export const getLotteryDrawRecords = (params) =>
+  request({ url: "/lottery/draw-records", method: "get", params });
+export const getPointLedgerPage = (params) =>
+  request({ url: "/lottery/point-ledgers", method: "get", params });
+export const manualAdjustPoints = (data) =>
+  request({ url: "/lottery/points/manual-adjust", method: "post", data });
+export const getPointRules = () =>
+  request({ url: "/lottery/rules", method: "get" });
+export const updatePointRules = (data) =>
+  request({ url: "/lottery/rules", method: "put", data });
+
 export const getAdminPage = (params) =>
   request({ url: "/system/admins", method: "get", params });
 export const createAdmin = (data) =>

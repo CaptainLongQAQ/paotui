@@ -25,7 +25,7 @@ function mapRunnerStatus(status) {
 Page({
   data: {
     profile: null,
-    summary: { orderCount: 0, couponCount: 0 },
+    summary: { orderCount: 0, couponCount: 0, pointCount: 0 },
     runnerStatus: 'NOT_APPLIED',
     runnerStatusText: '未申请',
     avatarText: '微',
@@ -39,7 +39,7 @@ Page({
     if (!getToken()) {
       this.setData({
         profile: null,
-        summary: { orderCount: 0, couponCount: 0 },
+        summary: { orderCount: 0, couponCount: 0, pointCount: 0 },
         runnerStatus: 'NOT_APPLIED',
         runnerStatusText: '未申请',
         avatarText: '微',
@@ -74,7 +74,8 @@ Page({
         profile,
         summary: {
           orderCount: orderList.length || Number(profile.orderCount || profile.totalOrders || 0),
-          couponCount: couponList.length || Number(profile.couponCount || profile.coupons || 0)
+          couponCount: couponList.length || Number(profile.couponCount || profile.coupons || 0),
+          pointCount: Number(profile.pointBalance || 0),
         },
         runnerStatus,
         runnerStatusText: mapRunnerStatus(runnerStatus),
@@ -103,7 +104,7 @@ Page({
     await logout()
     this.setData({
       profile: null,
-      summary: { orderCount: 0, couponCount: 0 },
+      summary: { orderCount: 0, couponCount: 0, pointCount: 0 },
       runnerStatus: 'NOT_APPLIED',
       runnerStatusText: '未申请',
       avatarText: '微'

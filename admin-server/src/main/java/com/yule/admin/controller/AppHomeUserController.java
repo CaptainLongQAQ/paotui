@@ -2,6 +2,7 @@ package com.yule.admin.controller;
 
 import com.yule.admin.common.ApiResponse;
 import com.yule.admin.common.BizException;
+import com.yule.admin.service.PointLotteryService;
 import com.yule.admin.store.InMemoryDataStore;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.NotBlank;
@@ -28,9 +29,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class AppHomeUserController extends BaseAppController {
 
     private final InMemoryDataStore store;
+    private final PointLotteryService pointLotteryService;
 
-    public AppHomeUserController(InMemoryDataStore store) {
+    public AppHomeUserController(InMemoryDataStore store, PointLotteryService pointLotteryService) {
         this.store = store;
+        this.pointLotteryService = pointLotteryService;
     }
 
     @GetMapping("/home/index")
@@ -60,6 +63,7 @@ public class AppHomeUserController extends BaseAppController {
             .filter(item -> List.of("WAIT_PAY", "WAIT_ACCEPT", "ACCEPTED", "IN_PROGRESS", "WAIT_CONFIRM", "AFTER_SALE").contains(String.valueOf(item.get("orderStatus"))))
             .count();
         long coupons = currentUserCoupons(userId).stream().filter(item -> "UNUSED".equals(item.get("status"))).count();
+        int points = 0;
 
         Long campusId = store.toLong(user.get("campusId"));
         Map<String, Object> campus = store.listCampuses().stream()
@@ -68,6 +72,9 @@ public class AppHomeUserController extends BaseAppController {
             .orElse(null);
         Long schoolId = campus == null ? null : store.toLong(campus.get("schoolId"));
         Map<String, Object> school = schoolId == null ? null : store.schoolById(schoolId);
+        if (schoolId != null && campusId != null) {
+            points = store.toInt(pointLotteryService.overview(userId, schoolId, campusId).get("availablePoints"));
+        }
 
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("banners", banners);
@@ -76,7 +83,7 @@ public class AppHomeUserController extends BaseAppController {
         data.put("school", school == null ? Map.of() : Map.of("id", school.get("id"), "name", school.get("schoolName"), "code", school.get("schoolCode")));
         data.put("campus", campus == null ? Map.of() : Map.of("id", campus.get("id"), "name", campus.get("campusName"), "schoolId", campus.get("schoolId")));
         data.put("selectionCompleted", schoolId != null && campusId != null);
-        data.put("stats", Map.of("processingOrders", processingOrders, "coupons", coupons));
+        data.put("stats", Map.of("processingOrders", processingOrders, "coupons", coupons, "points", points));
         return ApiResponse.success(data);
     }
 
@@ -174,6 +181,11 @@ public class AppHomeUserController extends BaseAppController {
         data.put("status", user.get("status"));
         data.put("runnerStatus", resolveRunnerStatus(currentUserId(request)));
         data.put("addressCount", store.listUserAddresses().stream().filter(item -> Objects.equals(store.toLong(item.get("userId")), currentUserId(request))).count());
+        int pointBalance = 0;
+        if (schoolId != null && campusId != null) {
+            pointBalance = store.toInt(pointLotteryService.overview(currentUserId(request), schoolId, campusId).get("availablePoints"));
+        }
+        data.put("pointBalance", pointBalance);
         return ApiResponse.success(data);
     }
 

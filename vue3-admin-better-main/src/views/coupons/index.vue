@@ -185,6 +185,161 @@
           </div>
         </el-card>
       </el-tab-pane>
+
+      <el-tab-pane label="积分抽奖" name="lottery">
+        <el-card shadow="never">
+          <el-form :inline="true" :model="lotteryQuery" class="filter-form">
+            <el-form-item label="关键词">
+              <el-input v-model="lotteryQuery.keyword" clearable placeholder="活动名称 / 编码" @keyup.enter="handleLotterySearch" />
+            </el-form-item>
+            <el-form-item label="状态">
+              <el-select v-model="lotteryQuery.status" clearable style="width: 140px">
+                <el-option label="启用" :value="1" />
+                <el-option label="停用" :value="0" />
+              </el-select>
+            </el-form-item>
+            <el-form-item>
+              <el-space>
+                <el-button type="primary" @click="handleLotterySearch">查询</el-button>
+                <el-button type="info" @click="handleLotteryReset">重置</el-button>
+              </el-space>
+            </el-form-item>
+          </el-form>
+
+          <div class="toolbar-row">
+            <el-space wrap>
+              <el-button type="success" class="toolbar-btn" @click="openLotteryEdit()">新增活动</el-button>
+              <el-button type="info" class="toolbar-btn" @click="loadLotteryActivities">刷新</el-button>
+            </el-space>
+          </div>
+
+          <el-table v-loading="lotteryLoading" :data="lotteryActivities" border>
+            <el-table-column prop="activityCode" label="活动编码" min-width="140" />
+            <el-table-column prop="activityName" label="活动名称" min-width="180" />
+            <el-table-column prop="schoolName" label="学校" min-width="120" />
+            <el-table-column prop="campusName" label="校区" min-width="120" />
+            <el-table-column prop="costPoints" label="单次消耗积分" min-width="120" />
+            <el-table-column prop="dailyLimitPerUser" label="每日上限" min-width="100" />
+            <el-table-column prop="totalLimitPerUser" label="总上限" min-width="100" />
+            <el-table-column prop="remainStock" label="剩余库存" min-width="100" />
+            <el-table-column prop="status" label="状态" min-width="90">
+              <template #default="scope">
+                <el-tag :type="scope.row.status === 1 ? 'success' : 'info'">{{ scope.row.status === 1 ? '启用' : '停用' }}</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column prop="startTime" label="开始时间" min-width="170" />
+            <el-table-column prop="endTime" label="结束时间" min-width="170" />
+            <el-table-column label="操作" min-width="280" fixed="right">
+              <template #default="scope">
+                <el-space wrap>
+                  <el-button link type="primary" @click="openPrizeDialog(scope.row)">奖品池</el-button>
+                  <el-button link type="primary" @click="openLotteryEdit(scope.row)">编辑</el-button>
+                  <el-button link type="danger" @click="handleDeleteLottery(scope.row)">删除</el-button>
+                </el-space>
+              </template>
+            </el-table-column>
+          </el-table>
+
+          <el-divider />
+
+          <el-form :inline="true" :model="drawQuery" class="filter-form">
+            <el-form-item label="活动">
+              <el-select v-model="drawQuery.activityId" clearable filterable style="width: 220px" placeholder="请选择活动">
+                <el-option
+                  v-for="item in lotteryActivities"
+                  :key="item.id"
+                  :label="item.activityName"
+                  :value="item.id"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="用户ID">
+              <el-input v-model="drawQuery.userId" clearable placeholder="用户ID" />
+            </el-form-item>
+            <el-form-item>
+              <el-space>
+                <el-button type="primary" @click="loadDrawRecords">查询抽奖记录</el-button>
+                <el-button type="info" @click="loadPointLedgers">查询积分流水</el-button>
+              </el-space>
+            </el-form-item>
+          </el-form>
+
+          <el-row :gutter="16">
+            <el-col :span="12">
+              <el-card shadow="never">
+                <template #header>抽奖记录</template>
+                <el-table v-loading="drawLoading" :data="drawRecords" border height="320">
+                  <el-table-column prop="drawNo" label="抽奖单号" min-width="150" />
+                  <el-table-column prop="activityName" label="活动" min-width="120" />
+                  <el-table-column prop="userNickname" label="用户" min-width="110" />
+                  <el-table-column prop="costPoints" label="消耗积分" min-width="90" />
+                  <el-table-column prop="prizeName" label="抽奖结果" min-width="130" />
+                  <el-table-column prop="createdTime" label="时间" min-width="150" />
+                </el-table>
+              </el-card>
+            </el-col>
+            <el-col :span="12">
+              <el-card shadow="never">
+                <template #header>积分流水</template>
+                <el-table v-loading="pointLoading" :data="pointLedgers" border height="320">
+                  <el-table-column prop="userNickname" label="用户" min-width="110" />
+                  <el-table-column prop="changeType" label="类型" min-width="90" />
+                  <el-table-column prop="bizType" label="业务" min-width="110" />
+                  <el-table-column prop="pointsDelta" label="变动" min-width="90" />
+                  <el-table-column prop="balanceAfter" label="变动后" min-width="90" />
+                  <el-table-column prop="createdTime" label="时间" min-width="150" />
+                </el-table>
+              </el-card>
+            </el-col>
+          </el-row>
+
+          <el-divider />
+
+          <el-row :gutter="16">
+            <el-col :span="12">
+              <el-card shadow="never">
+                <template #header>积分规则配置</template>
+                <el-form :model="pointRuleForm" label-width="130px">
+                  <el-form-item label="订单完成奖励">
+                    <el-input-number v-model="pointRuleForm.orderFinishPoints" :min="0" />
+                  </el-form-item>
+                  <el-form-item label="订单支付奖励">
+                    <el-input-number v-model="pointRuleForm.orderPayPoints" :min="0" />
+                  </el-form-item>
+                  <el-form-item label="每日登录奖励">
+                    <el-input-number v-model="pointRuleForm.dailySignPoints" :min="0" />
+                  </el-form-item>
+                  <el-form-item>
+                    <el-button type="success" @click="handleSavePointRules">保存规则</el-button>
+                  </el-form-item>
+                </el-form>
+              </el-card>
+            </el-col>
+            <el-col :span="12">
+              <el-card shadow="never">
+                <template #header>手工调分</template>
+                <el-form :model="manualPointForm" label-width="120px">
+                  <el-form-item label="用户">
+                    <el-space style="width: 100%">
+                      <el-input v-model="manualPointForm.userLabel" readonly placeholder="请选择用户" style="width: 320px" />
+                      <el-button type="primary" @click="openUserSelect">选择用户</el-button>
+                    </el-space>
+                  </el-form-item>
+                  <el-form-item label="调整积分">
+                    <el-input-number v-model="manualPointForm.pointsDelta" />
+                  </el-form-item>
+                  <el-form-item label="备注">
+                    <el-input v-model="manualPointForm.remark" placeholder="例如：运营补偿" />
+                  </el-form-item>
+                  <el-form-item>
+                    <el-button type="warning" @click="handleManualAdjust">确认调分</el-button>
+                  </el-form-item>
+                </el-form>
+              </el-card>
+            </el-col>
+          </el-row>
+        </el-card>
+      </el-tab-pane>
     </el-tabs>
 
     <el-drawer v-model="drawerVisible" title="优惠券详情" size="980px">
@@ -424,27 +579,261 @@
         <el-button type="success" @click="submitIssue">确认发放</el-button>
       </template>
     </el-dialog>
+
+    <el-dialog v-model="lotteryEditVisible" :title="lotteryEditForm.id ? '编辑抽奖活动' : '新增抽奖活动'" width="680px" destroy-on-close>
+      <el-form :model="lotteryEditForm" label-width="120px">
+        <el-form-item label="活动编码">
+          <el-input v-model="lotteryEditForm.activityCode" placeholder="可不填，后端自动生成" />
+        </el-form-item>
+        <el-form-item label="活动名称" required>
+          <el-input v-model="lotteryEditForm.activityName" />
+        </el-form-item>
+        <el-form-item label="学校" required>
+          <el-select
+            v-model="lotteryEditForm.schoolId"
+            clearable
+            filterable
+            style="width: 100%"
+            placeholder="请选择学校"
+            @change="handleLotterySchoolChange"
+          >
+            <el-option
+              v-for="item in schoolOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="校区">
+          <el-select
+            v-model="lotteryEditForm.campusId"
+            clearable
+            filterable
+            style="width: 100%"
+            placeholder="请选择校区（不选表示全校区）"
+          >
+            <el-option
+              v-for="item in filteredCampusOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="单次消耗积分">
+          <el-input-number v-model="lotteryEditForm.costPoints" :min="0" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="每日次数上限">
+          <el-input-number v-model="lotteryEditForm.dailyLimitPerUser" :min="0" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="总次数上限">
+          <el-input-number v-model="lotteryEditForm.totalLimitPerUser" :min="0" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="开始时间">
+          <el-date-picker
+            v-model="lotteryEditForm.startTime"
+            type="datetime"
+            value-format="YYYY-MM-DDTHH:mm:ss"
+            style="width: 100%"
+          />
+        </el-form-item>
+        <el-form-item label="结束时间">
+          <el-date-picker
+            v-model="lotteryEditForm.endTime"
+            type="datetime"
+            value-format="YYYY-MM-DDTHH:mm:ss"
+            style="width: 100%"
+          />
+        </el-form-item>
+        <el-form-item label="状态">
+          <el-select v-model="lotteryEditForm.status" style="width: 100%">
+            <el-option label="启用" :value="1" />
+            <el-option label="停用" :value="0" />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="lotteryEditVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitLotteryEdit">保存</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="prizeDialogVisible" :title="`奖品池 - ${currentLotteryActivity?.activityName || ''}`" width="860px" destroy-on-close>
+      <div class="toolbar-row">
+        <el-space>
+          <el-button type="success" @click="openPrizeEdit()">新增奖品</el-button>
+          <el-button type="info" @click="loadLotteryPrizes">刷新</el-button>
+        </el-space>
+      </div>
+      <el-table v-loading="prizeLoading" :data="lotteryPrizes" border>
+        <el-table-column prop="prizeName" label="奖品名称" min-width="150" />
+        <el-table-column prop="prizeType" label="奖品类型" min-width="100" />
+        <el-table-column prop="prizeValue" label="奖品值" min-width="100" />
+        <el-table-column prop="weight" label="权重" min-width="90" />
+        <el-table-column prop="totalStock" label="总库存" min-width="90" />
+        <el-table-column prop="remainStock" label="剩余库存" min-width="90" />
+        <el-table-column prop="couponTemplateName" label="优惠券模板" min-width="150" />
+        <el-table-column label="操作" min-width="180" fixed="right">
+          <template #default="scope">
+            <el-space>
+              <el-button link type="primary" @click="openPrizeEdit(scope.row)">编辑</el-button>
+              <el-button link type="danger" @click="handleDeletePrize(scope.row)">删除</el-button>
+            </el-space>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-dialog>
+
+    <el-dialog v-model="prizeEditVisible" :title="prizeEditForm.id ? '编辑奖品' : '新增奖品'" width="600px" destroy-on-close>
+      <el-form :model="prizeEditForm" label-width="110px">
+        <el-form-item label="奖品名称" required>
+          <el-input v-model="prizeEditForm.prizeName" />
+        </el-form-item>
+        <el-form-item label="奖品类型" required>
+          <el-select v-model="prizeEditForm.prizeType" style="width: 100%">
+            <el-option label="谢谢参与" value="NONE" />
+            <el-option label="积分奖励" value="POINTS" />
+            <el-option label="优惠券" value="COUPON" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="奖品值">
+          <el-input-number v-model="prizeEditForm.prizeValue" :min="0" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="优惠券模板" v-if="prizeEditForm.prizeType === 'COUPON'">
+          <el-select v-model="prizeEditForm.couponTemplateId" clearable filterable style="width: 100%" placeholder="请选择优惠券模板">
+            <el-option
+              v-for="item in couponTemplateOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="权重">
+          <el-input-number v-model="prizeEditForm.weight" :min="1" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="总库存">
+          <el-input-number v-model="prizeEditForm.totalStock" :min="0" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="剩余库存">
+          <el-input-number v-model="prizeEditForm.remainStock" :min="0" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="排序">
+          <el-input-number v-model="prizeEditForm.sortNo" :min="0" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="状态">
+          <el-select v-model="prizeEditForm.status" style="width: 100%">
+            <el-option label="启用" :value="1" />
+            <el-option label="停用" :value="0" />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="prizeEditVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitPrizeEdit">保存</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="userSelectVisible" title="选择用户" width="900px" destroy-on-close>
+      <el-form :inline="true" :model="userSelectQuery" class="filter-form">
+        <el-form-item label="关键词">
+          <el-input
+            v-model="userSelectQuery.keyword"
+            clearable
+            placeholder="用户ID / 昵称 / 手机号 / 用户编号"
+            @keyup.enter="handleUserSelectSearch"
+          />
+        </el-form-item>
+        <el-form-item label="状态">
+          <el-select v-model="userSelectQuery.status" clearable style="width: 140px">
+            <el-option label="正常" :value="1" />
+            <el-option label="禁用" :value="0" />
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-space>
+            <el-button type="primary" @click="handleUserSelectSearch">查询</el-button>
+            <el-button type="info" @click="handleUserSelectReset">重置</el-button>
+          </el-space>
+        </el-form-item>
+      </el-form>
+
+      <el-table v-loading="userSelectLoading" :data="userSelectTableData" border>
+        <el-table-column prop="id" label="用户ID" width="90" />
+        <el-table-column prop="userNo" label="用户编号" min-width="140" />
+        <el-table-column prop="nickname" label="昵称" min-width="140" />
+        <el-table-column prop="phone" label="手机号" min-width="140" />
+        <el-table-column prop="schoolName" label="学校" min-width="120" />
+        <el-table-column prop="campusName" label="校区" min-width="120" />
+        <el-table-column prop="status" label="状态" width="90">
+          <template #default="scope">
+            <el-tag :type="Number(scope.row.status) === 1 ? 'success' : 'danger'">
+              {{ Number(scope.row.status) === 1 ? "正常" : "禁用" }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="110" fixed="right">
+          <template #default="scope">
+            <el-button type="primary" link @click="chooseAdjustUser(scope.row)">选择</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <div class="pager">
+        <el-pagination
+          v-model:current-page="userSelectQuery.pageNum"
+          v-model:page-size="userSelectQuery.pageSize"
+          :page-sizes="[10, 20, 50]"
+          :total="userSelectTotal"
+          background
+          layout="total, sizes, prev, pager, next, jumper"
+          @current-change="loadUserSelectData"
+          @size-change="handleUserSelectSearch"
+        />
+      </div>
+
+      <template #footer>
+        <el-button @click="userSelectVisible = false">取消</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 <script setup>
-import { onBeforeUnmount, onMounted, reactive, ref } from "vue"
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue"
 import { ElMessage, ElMessageBox } from "element-plus"
 import {
   batchDeleteCouponTemplates,
   checkCouponTemplateName,
   createCouponTemplate,
+  createLotteryActivity,
+  createLotteryPrize,
   deleteCouponTemplate,
+  deleteLotteryActivity,
+  deleteLotteryPrize,
   exportCouponTemplates,
   exportUserCoupons,
+  getLotteryActivities,
+  getLotteryDrawRecords,
+  getLotteryPrizes,
+  getPointLedgerPage,
+  getPointRules,
+  getSchools,
+  getCampuses,
   getCouponIssueLogs,
   getUserCouponPage,
+  getUserPage,
   getCouponTemplateDetail,
   getCouponTemplates,
   issueCouponTemplate,
+  manualAdjustPoints,
   previewCouponIssue,
   retryCouponIssue,
   searchCouponUsers,
   updateCouponTemplate,
+  updateLotteryActivity,
+  updateLotteryPrize,
+  updatePointRules,
 } from "@/api/admin"
 import { cloneData, exportCsv, getPageData } from "@/utils/admin"
 
@@ -466,6 +855,50 @@ const issuePollingTimer = ref(null)
 const userCouponLoading = ref(false)
 const userCouponTableData = ref([])
 const userCouponTotal = ref(0)
+const lotteryLoading = ref(false)
+const lotteryActivities = ref([])
+const drawLoading = ref(false)
+const drawRecords = ref([])
+const pointLoading = ref(false)
+const pointLedgers = ref([])
+const schoolOptions = ref([])
+const campusOptions = ref([])
+const couponTemplateOptions = ref([])
+const prizeDialogVisible = ref(false)
+const prizeLoading = ref(false)
+const currentLotteryActivity = ref(null)
+const lotteryPrizes = ref([])
+const lotteryEditVisible = ref(false)
+const lotteryEditForm = reactive(createDefaultLotteryEditForm())
+const prizeEditVisible = ref(false)
+const prizeEditForm = reactive(createDefaultPrizeEditForm())
+const pointRuleForm = reactive({
+  orderFinishPoints: 10,
+  orderPayPoints: 0,
+  dailySignPoints: 0,
+})
+const manualPointForm = reactive({
+  userId: undefined,
+  userLabel: "",
+  pointsDelta: 0,
+  remark: "",
+})
+const userSelectVisible = ref(false)
+const userSelectLoading = ref(false)
+const userSelectTableData = ref([])
+const userSelectTotal = ref(0)
+const userSelectQuery = reactive({
+  keyword: "",
+  status: undefined,
+  pageNum: 1,
+  pageSize: 10,
+})
+
+const filteredCampusOptions = computed(() => {
+  const selectedSchoolId = Number(lotteryEditForm.schoolId || 0)
+  if (!selectedSchoolId) return campusOptions.value
+  return campusOptions.value.filter((item) => Number(item.schoolId) === selectedSchoolId)
+})
 
 const query = reactive({
   keyword: "",
@@ -484,6 +917,16 @@ const userCouponQuery = reactive({
   status: undefined,
   pageNum: 1,
   pageSize: 10,
+})
+
+const lotteryQuery = reactive({
+  keyword: "",
+  status: undefined,
+})
+
+const drawQuery = reactive({
+  activityId: "",
+  userId: "",
 })
 
 const editForm = reactive(createDefaultEditForm())
@@ -556,6 +999,39 @@ function createDefaultIssueForm() {
     identifierText: "",
     userIds: [],
     notifyChannels: ["站内信"],
+  }
+}
+
+function createDefaultLotteryEditForm() {
+  return {
+    id: undefined,
+    activityCode: "",
+    activityName: "",
+    schoolId: undefined,
+    campusId: undefined,
+    costPoints: 10,
+    dailyLimitPerUser: 20,
+    totalLimitPerUser: 0,
+    status: 1,
+    startTime: "",
+    endTime: "",
+    ruleJson: "",
+  }
+}
+
+function createDefaultPrizeEditForm() {
+  return {
+    id: undefined,
+    activityId: undefined,
+    prizeName: "",
+    prizeType: "NONE",
+    prizeValue: 0,
+    couponTemplateId: undefined,
+    weight: 1,
+    totalStock: 0,
+    remainStock: 0,
+    status: 1,
+    sortNo: 0,
   }
 }
 
@@ -651,6 +1127,301 @@ async function handleUserCouponExport() {
     { key: "orderNo", label: "关联订单" },
   ])
   ElMessage.success("用户优惠券导出成功")
+}
+
+async function loadLotteryActivities() {
+  lotteryLoading.value = true
+  try {
+    const response = await getLotteryActivities({
+      keyword: lotteryQuery.keyword || undefined,
+      status: lotteryQuery.status,
+    })
+    lotteryActivities.value = response.data || []
+  } finally {
+    lotteryLoading.value = false
+  }
+}
+
+async function loadLotterySelectOptions() {
+  const [schoolRes, campusRes, couponRes] = await Promise.all([
+    getSchools().catch(() => ({ data: [] })),
+    getCampuses().catch(() => ({ data: [] })),
+    getCouponTemplates({ pageNum: 1, pageSize: 1000 }).catch(() => ({ data: { records: [] } })),
+  ])
+
+  schoolOptions.value = (schoolRes.data || []).map((item) => ({
+    label: item.schoolName,
+    value: item.id,
+  }))
+  campusOptions.value = (campusRes.data || []).map((item) => ({
+    label: `${item.campusName}${item.schoolName ? `（${item.schoolName}）` : ""}`,
+    value: item.id,
+    schoolId: item.schoolId,
+  }))
+  const couponRecords = getPageData(couponRes).records || []
+  couponTemplateOptions.value = couponRecords.map((item) => ({
+    label: `${item.couponName}（ID:${item.id}）`,
+    value: item.id,
+  }))
+}
+
+function handleLotterySchoolChange() {
+  if (!lotteryEditForm.campusId) return
+  const exists = filteredCampusOptions.value.some((item) => Number(item.value) === Number(lotteryEditForm.campusId))
+  if (!exists) {
+    lotteryEditForm.campusId = undefined
+  }
+}
+
+function handleLotterySearch() {
+  loadLotteryActivities()
+}
+
+function handleLotteryReset() {
+  Object.assign(lotteryQuery, { keyword: "", status: undefined })
+  loadLotteryActivities()
+}
+
+function openLotteryEdit(row) {
+  Object.assign(lotteryEditForm, createDefaultLotteryEditForm())
+  if (row) {
+    Object.assign(lotteryEditForm, cloneData(row))
+  } else {
+    const now = new Date()
+    const later = new Date(now.getTime() + 30 * 24 * 3600 * 1000)
+    lotteryEditForm.startTime = now.toISOString().slice(0, 19)
+    lotteryEditForm.endTime = later.toISOString().slice(0, 19)
+    if (schoolOptions.value.length) {
+      lotteryEditForm.schoolId = schoolOptions.value[0].value
+    }
+  }
+  lotteryEditVisible.value = true
+}
+
+async function submitLotteryEdit() {
+  const payload = {
+    activityCode: lotteryEditForm.activityCode || undefined,
+    activityName: lotteryEditForm.activityName,
+    schoolId: lotteryEditForm.schoolId || undefined,
+    campusId: lotteryEditForm.campusId || undefined,
+    costPoints: Number(lotteryEditForm.costPoints || 0),
+    dailyLimitPerUser: Number(lotteryEditForm.dailyLimitPerUser || 0),
+    totalLimitPerUser: Number(lotteryEditForm.totalLimitPerUser || 0),
+    status: lotteryEditForm.status,
+    startTime: lotteryEditForm.startTime,
+    endTime: lotteryEditForm.endTime,
+    ruleJson: lotteryEditForm.ruleJson || undefined,
+  }
+  if (!payload.activityName) {
+    ElMessage.warning("请输入活动名称")
+    return
+  }
+  if (!payload.schoolId) {
+    ElMessage.warning("请选择学校")
+    return
+  }
+  if (!payload.startTime || !payload.endTime) {
+    ElMessage.warning("请选择活动时间")
+    return
+  }
+  if (lotteryEditForm.id) {
+    await updateLotteryActivity(lotteryEditForm.id, payload)
+    ElMessage.success("活动已更新")
+  } else {
+    await createLotteryActivity(payload)
+    ElMessage.success("活动已创建")
+  }
+  lotteryEditVisible.value = false
+  await loadLotteryActivities()
+}
+
+async function handleDeleteLottery(row) {
+  await ElMessageBox.confirm(`确认删除活动【${row.activityName}】吗？`, "提示", { type: "warning" })
+  await deleteLotteryActivity(row.id)
+  ElMessage.success("活动已删除")
+  await loadLotteryActivities()
+}
+
+async function openPrizeDialog(activity) {
+  currentLotteryActivity.value = activity
+  prizeDialogVisible.value = true
+  await loadLotteryPrizes()
+}
+
+async function loadLotteryPrizes() {
+  if (!currentLotteryActivity.value?.id) return
+  prizeLoading.value = true
+  try {
+    const response = await getLotteryPrizes({ activityId: currentLotteryActivity.value.id })
+    lotteryPrizes.value = response.data || []
+  } finally {
+    prizeLoading.value = false
+  }
+}
+
+function openPrizeEdit(row) {
+  Object.assign(prizeEditForm, createDefaultPrizeEditForm())
+  prizeEditForm.activityId = currentLotteryActivity.value?.id
+  if (row) {
+    Object.assign(prizeEditForm, cloneData(row))
+  }
+  prizeEditVisible.value = true
+}
+
+async function submitPrizeEdit() {
+  if (!prizeEditForm.activityId) {
+    ElMessage.warning("请先选择活动")
+    return
+  }
+  if (!prizeEditForm.prizeName) {
+    ElMessage.warning("请输入奖品名称")
+    return
+  }
+  const payload = {
+    activityId: prizeEditForm.activityId,
+    prizeName: prizeEditForm.prizeName,
+    prizeType: prizeEditForm.prizeType,
+    prizeValue: Number(prizeEditForm.prizeValue || 0),
+    couponTemplateId: prizeEditForm.couponTemplateId || undefined,
+    weight: Number(prizeEditForm.weight || 1),
+    totalStock: Number(prizeEditForm.totalStock || 0),
+    remainStock: Number(prizeEditForm.remainStock || 0),
+    status: prizeEditForm.status,
+    sortNo: Number(prizeEditForm.sortNo || 0),
+  }
+  if (prizeEditForm.id) {
+    await updateLotteryPrize(prizeEditForm.id, payload)
+    ElMessage.success("奖品已更新")
+  } else {
+    await createLotteryPrize(payload)
+    ElMessage.success("奖品已新增")
+  }
+  prizeEditVisible.value = false
+  await loadLotteryPrizes()
+  await loadLotteryActivities()
+}
+
+async function handleDeletePrize(row) {
+  await ElMessageBox.confirm(`确认删除奖品【${row.prizeName}】吗？`, "提示", { type: "warning" })
+  await deleteLotteryPrize(row.id)
+  ElMessage.success("奖品已删除")
+  await loadLotteryPrizes()
+  await loadLotteryActivities()
+}
+
+async function loadDrawRecords() {
+  drawLoading.value = true
+  try {
+    const response = await getLotteryDrawRecords({
+      activityId: drawQuery.activityId || undefined,
+      userId: drawQuery.userId || undefined,
+    })
+    drawRecords.value = response.data || []
+  } finally {
+    drawLoading.value = false
+  }
+}
+
+async function loadPointLedgers() {
+  pointLoading.value = true
+  try {
+    const response = await getPointLedgerPage({
+      userId: drawQuery.userId || undefined,
+    })
+    pointLedgers.value = response.data || []
+  } finally {
+    pointLoading.value = false
+  }
+}
+
+async function loadPointRules() {
+  const response = await getPointRules()
+  const data = response.data || {}
+  Object.assign(pointRuleForm, {
+    orderFinishPoints: Number(data.orderFinishPoints || 0),
+    orderPayPoints: Number(data.orderPayPoints || 0),
+    dailySignPoints: Number(data.dailySignPoints ?? data.dailyLoginPoints ?? 0),
+  })
+}
+
+async function handleSavePointRules() {
+  await updatePointRules({
+    orderFinishPoints: Number(pointRuleForm.orderFinishPoints || 0),
+    orderPayPoints: Number(pointRuleForm.orderPayPoints || 0),
+    dailySignPoints: Number(pointRuleForm.dailySignPoints || 0),
+  })
+  ElMessage.success("积分规则已保存")
+  await loadPointRules()
+}
+
+async function loadUserSelectData() {
+  userSelectLoading.value = true
+  try {
+    const response = await getUserPage({
+      keyword: userSelectQuery.keyword || undefined,
+      status: userSelectQuery.status,
+      pageNum: userSelectQuery.pageNum,
+      pageSize: userSelectQuery.pageSize,
+    })
+    const page = getPageData(response)
+    userSelectTableData.value = page.records || []
+    userSelectTotal.value = page.total || 0
+  } finally {
+    userSelectLoading.value = false
+  }
+}
+
+function openUserSelect() {
+  userSelectVisible.value = true
+  if (!userSelectTableData.value.length) {
+    loadUserSelectData()
+  }
+}
+
+function handleUserSelectSearch() {
+  userSelectQuery.pageNum = 1
+  loadUserSelectData()
+}
+
+function handleUserSelectReset() {
+  Object.assign(userSelectQuery, {
+    keyword: "",
+    status: undefined,
+    pageNum: 1,
+    pageSize: 10,
+  })
+  loadUserSelectData()
+}
+
+function chooseAdjustUser(row) {
+  if (!row) return
+  const nickname = row.nickname || row.userNo || `用户${row.id}`
+  const phone = row.phone || "-"
+  manualPointForm.userId = Number(row.id)
+  manualPointForm.userLabel = `${nickname}（ID: ${row.id}，手机号: ${phone}）`
+  userSelectVisible.value = false
+}
+
+async function handleManualAdjust() {
+  const userId = Number(manualPointForm.userId)
+  const pointsDelta = Number(manualPointForm.pointsDelta || 0)
+  if (!userId) {
+    ElMessage.warning("请选择用户")
+    return
+  }
+  if (!pointsDelta) {
+    ElMessage.warning("积分调整值不能为0")
+    return
+  }
+  await manualAdjustPoints({
+    userId,
+    pointsDelta,
+    remark: manualPointForm.remark,
+  })
+  ElMessage.success("调分成功")
+  manualPointForm.pointsDelta = 0
+  manualPointForm.remark = ""
+  await loadPointLedgers()
 }
 
 function handleSearch() {
@@ -996,6 +1767,11 @@ function normalizeToArray(value) {
 onMounted(() => {
   loadData()
   loadUserCouponData()
+  loadLotteryActivities()
+  loadLotterySelectOptions()
+  loadDrawRecords()
+  loadPointLedgers()
+  loadPointRules()
 })
 onBeforeUnmount(stopIssuePolling)
 </script>

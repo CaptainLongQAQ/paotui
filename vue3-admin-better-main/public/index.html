@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <meta content="IE=edge" http-equiv="X-UA-Compatible" />
     <meta content="width=device-width,initial-scale=1.0" name="viewport" />
+    <link rel="icon" href="<%= BASE_URL %>favicon.jpg" />
+    <link rel="shortcut icon" href="<%= BASE_URL %>favicon.jpg" />
     <meta
       content="vue shop vite 源码,vue admin pro 源码,vue admin plus 源码"
       name="keywords"
@@ -11,14 +13,13 @@
     <meta content="<%= VUE_APP_AUTHOR %>" name="author" />
   </head>
   <body>
-    <noscript
-      >非常抱歉鉴于安全考量,您无法查看<%= VUE_APP_TITLE %>
-      源代码，该系统基于vue-admin-better开发</noscript
-    >
+    <noscript>
+      您的浏览器禁用了 JavaScript，无法正常访问 <%= VUE_APP_TITLE %>。
+    </noscript>
     <div id="vue-admin-better"></div>
     <script>
       /^http(s*):\/\//.test(location.href) ||
-        alert("基于vue3 admin better 开源版开发的项目需要部署到服务器下访问");
+        alert("基于 vue3-admin-better 开发的项目需要部署到服务端访问");
     </script>
     <script>
       if (window.location.hostname !== "localhost") {
