@@ -32,11 +32,12 @@ public class UserAdminController extends BaseAdminController {
     public ApiResponse<PageResult<Map<String, Object>>> list(HttpServletRequest request,
                                                              @RequestParam(required = false) String keyword,
                                                              @RequestParam(required = false) Integer status,
+                                                             @RequestParam(required = false) Long schoolId,
                                                              @RequestParam(defaultValue = "1") int pageNum,
                                                              @RequestParam(defaultValue = "10") int pageSize) {
-        Set<Long> campusScope = scopedCampusIdSet(request, store);
+        Set<Long> campusScope = resolveCampusScope(request, store, schoolId);
         List<Map<String, Object>> records = store.listUsers().stream()
-            .filter(item -> isSuperAdmin(request) || campusScope.contains(store.toLong(item.get("campusId"))))
+            .filter(item -> campusScope.contains(store.toLong(item.get("campusId"))))
             .filter(item -> store.containsText(item.get("userNo"), keyword)
                 || store.containsText(item.get("nickname"), keyword)
                 || store.containsText(item.get("phone"), keyword))

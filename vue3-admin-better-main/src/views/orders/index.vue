@@ -20,6 +20,16 @@
             <el-option label="已支付" :value="1" />
           </el-select>
         </el-form-item>
+        <el-form-item v-if="isSuperAdmin" label="学校">
+          <el-select v-model="query.schoolId" clearable placeholder="全部学校" style="width: 180px">
+            <el-option
+              v-for="item in schoolOptions"
+              :key="item.id"
+              :label="item.schoolName"
+              :value="item.id"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item>
           <el-space>
             <el-button type="primary" @click="handleSearch">查询</el-button>
@@ -159,7 +169,8 @@
 </template>
 
 <script setup>
-import { reactive, ref } from "vue";
+import { computed, reactive, ref } from "vue";
+import { useStore } from "vuex";
 import { ElMessage } from "element-plus";
 import {
   assignOrder,
@@ -167,9 +178,14 @@ import {
   exportOrders,
   getOrderDetail,
   getOrderPage,
+  getSchools,
   markOrderException,
 } from "@/api/admin";
 import { exportJson, formatDateTime, formatMoney, getPageData } from "@/utils/admin";
+
+const store = useStore();
+const profile = computed(() => store.getters["user/profile"]);
+const isSuperAdmin = computed(() => !!profile.value?.superAdmin);
 
 const loading = ref(false);
 const tableData = ref([]);
@@ -177,6 +193,7 @@ const total = ref(0);
 const drawerVisible = ref(false);
 const detail = ref(null);
 const currentOrderId = ref();
+const schoolOptions = ref([]);
 
 const assignDialogVisible = ref(false);
 const cancelDialogVisible = ref(false);
@@ -193,6 +210,7 @@ const query = reactive({
   serviceType: "",
   orderStatus: "",
   payStatus: undefined,
+  schoolId: undefined,
   pageNum: 1,
   pageSize: 10,
 });
@@ -222,6 +240,7 @@ function handleReset() {
     serviceType: "",
     orderStatus: "",
     payStatus: undefined,
+    schoolId: undefined,
     pageNum: 1,
     pageSize: 10,
   });
@@ -278,11 +297,22 @@ async function handleExport() {
   const response = await exportOrders({
     orderStatus: query.orderStatus || undefined,
     payStatus: query.payStatus,
+    schoolId: query.schoolId,
   });
   exportJson(`orders-${Date.now()}.json`, response.data || []);
   ElMessage.success("导出成功");
 }
 
+async function loadSchools() {
+  if (!isSuperAdmin.value) {
+    schoolOptions.value = [];
+    return;
+  }
+  const response = await getSchools();
+  schoolOptions.value = response.data || [];
+}
+
+loadSchools();
 loadData();
 </script>
 

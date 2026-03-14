@@ -34,11 +34,12 @@ public class ComplaintAdminController extends BaseAdminController {
     public ApiResponse<PageResult<Map<String, Object>>> list(HttpServletRequest request,
                                                              @RequestParam(required = false) Integer status,
                                                              @RequestParam(required = false) String keyword,
+                                                             @RequestParam(required = false) Long schoolId,
                                                              @RequestParam(defaultValue = "1") int pageNum,
                                                              @RequestParam(defaultValue = "10") int pageSize) {
-        Set<Long> campusScope = scopedCampusIdSet(request, store);
+        Set<Long> campusScope = resolveCampusScope(request, store, schoolId);
         List<Map<String, Object>> records = store.listComplaints().stream()
-            .filter(item -> complaintInScope(item, request, campusScope))
+            .filter(item -> complaintInScope(item, campusScope))
             .filter(item -> status == null || Objects.equals(store.toInt(item.get("status")), status))
             .filter(item -> store.containsText(item.get("complaintNo"), keyword)
                 || store.containsText(item.get("complaintType"), keyword)
@@ -103,10 +104,7 @@ public class ComplaintAdminController extends BaseAdminController {
         return ApiResponse.success(null);
     }
 
-    private boolean complaintInScope(Map<String, Object> complaint, HttpServletRequest request, Set<Long> campusScope) {
-        if (isSuperAdmin(request)) {
-            return true;
-        }
+    private boolean complaintInScope(Map<String, Object> complaint, Set<Long> campusScope) {
         Map<String, Object> order = store.listOrders().stream()
             .filter(item -> Objects.equals(store.toLong(item.get("id")), store.toLong(complaint.get("orderId"))))
             .findFirst()

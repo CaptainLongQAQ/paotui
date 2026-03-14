@@ -92,12 +92,23 @@ export function filterAsyncRoutes(routes, permissions) {
     if (!route) return
 
     const item = { ...route }
-    if (hasPermission(permissions, item)) {
-      if (item.children && Array.isArray(item.children)) {
-        item.children = filterAsyncRoutes(item.children, permissions)
-      }
-      finallyRoutes.push(item)
+    const currentRouteAllowed = hasPermission(permissions, item)
+    if (!currentRouteAllowed) return
+
+    if (item.children && Array.isArray(item.children)) {
+      item.children = filterAsyncRoutes(item.children, permissions)
     }
+
+    const hasChildren = Array.isArray(item.children) && item.children.length > 0
+    const hasMenuMeta = !!(item.meta && item.meta.title)
+    const isHidden = !!item.hidden
+
+    // 过滤“无标题且无子路由”的空壳父级，避免侧边栏渲染 route.meta.title 报错
+    if (!hasChildren && !hasMenuMeta && !isHidden) {
+      return
+    }
+
+    finallyRoutes.push(item)
   })
   return finallyRoutes
 }

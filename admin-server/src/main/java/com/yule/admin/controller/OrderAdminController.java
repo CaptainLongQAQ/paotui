@@ -38,13 +38,14 @@ public class OrderAdminController extends BaseAdminController {
                                                              @RequestParam(required = false) String serviceType,
                                                              @RequestParam(required = false) String orderStatus,
                                                              @RequestParam(required = false) Integer payStatus,
+                                                             @RequestParam(required = false) Long schoolId,
                                                              @RequestParam(defaultValue = "1") int pageNum,
                                                              @RequestParam(defaultValue = "10") int pageSize) {
         String normalizedServiceType = normalize(serviceType);
         String normalizedOrderStatus = normalize(orderStatus);
-        Set<Long> campusScope = scopedCampusIdSet(request, store);
+        Set<Long> campusScope = resolveCampusScope(request, store, schoolId);
         List<Map<String, Object>> records = store.listOrders().stream()
-            .filter(item -> isSuperAdmin(request) || campusScope.contains(store.toLong(item.get("campusId"))))
+            .filter(item -> campusScope.contains(store.toLong(item.get("campusId"))))
             .map(store::enrichOrder)
             .map(item -> enrichSchoolCampus(store, item))
             .filter(item -> store.containsText(item.get("orderNo"), orderNo))
@@ -134,11 +135,12 @@ public class OrderAdminController extends BaseAdminController {
     @GetMapping("/export")
     public ApiResponse<List<Map<String, Object>>> export(HttpServletRequest request,
                                                          @RequestParam(required = false) String orderStatus,
-                                                         @RequestParam(required = false) Integer payStatus) {
+                                                         @RequestParam(required = false) Integer payStatus,
+                                                         @RequestParam(required = false) Long schoolId) {
         String normalizedOrderStatus = normalize(orderStatus);
-        Set<Long> campusScope = scopedCampusIdSet(request, store);
+        Set<Long> campusScope = resolveCampusScope(request, store, schoolId);
         List<Map<String, Object>> records = store.listOrders().stream()
-            .filter(item -> isSuperAdmin(request) || campusScope.contains(store.toLong(item.get("campusId"))))
+            .filter(item -> campusScope.contains(store.toLong(item.get("campusId"))))
             .map(store::enrichOrder)
             .map(item -> enrichSchoolCampus(store, item))
             .filter(item -> normalizedOrderStatus == null || Objects.equals(String.valueOf(item.get("orderStatus")), normalizedOrderStatus))

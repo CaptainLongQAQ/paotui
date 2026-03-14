@@ -11,6 +11,16 @@
             <el-option label="禁用" :value="0" />
           </el-select>
         </el-form-item>
+        <el-form-item v-if="isSuperAdmin" label="学校">
+          <el-select v-model="query.schoolId" clearable placeholder="全部学校" style="width: 180px">
+            <el-option
+              v-for="item in schoolOptions"
+              :key="item.id"
+              :label="item.schoolName"
+              :value="item.id"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item>
           <el-space>
             <el-button type="primary" @click="handleSearch">查询</el-button>
@@ -120,9 +130,11 @@
 </template>
 
 <script setup>
-import { reactive, ref } from "vue";
+import { computed, reactive, ref } from "vue";
+import { useStore } from "vuex";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
+  getSchools,
   getUserDetail,
   getUserPage,
   updateUserBlacklist,
@@ -130,15 +142,21 @@ import {
 } from "@/api/admin";
 import { formatDateTime, formatMoney, getPageData } from "@/utils/admin";
 
+const store = useStore();
+const profile = computed(() => store.getters["user/profile"]);
+const isSuperAdmin = computed(() => !!profile.value?.superAdmin);
+
 const loading = ref(false);
 const drawerVisible = ref(false);
 const detail = ref(null);
 const tableData = ref([]);
 const total = ref(0);
+const schoolOptions = ref([]);
 
 const query = reactive({
   keyword: "",
   status: undefined,
+  schoolId: undefined,
   pageNum: 1,
   pageSize: 10,
 });
@@ -163,8 +181,18 @@ function handleSearch() {
 function handleReset() {
   query.keyword = "";
   query.status = undefined;
+  query.schoolId = undefined;
   query.pageNum = 1;
   loadData();
+}
+
+async function loadSchools() {
+  if (!isSuperAdmin.value) {
+    schoolOptions.value = [];
+    return;
+  }
+  const response = await getSchools();
+  schoolOptions.value = response.data || [];
 }
 
 async function showDetail(id) {
@@ -192,6 +220,7 @@ async function toggleBlacklist(row) {
   await loadData();
 }
 
+loadSchools();
 loadData();
 </script>
 

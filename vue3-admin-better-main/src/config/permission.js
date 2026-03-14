@@ -78,7 +78,16 @@ router.beforeEach(async (to, from, next) => {
           next({ ...to, replace: true });
         } catch (error) {
           console.error("路由守卫错误:", error);
-          ElMessage.error(error.message || "发生错误，请重新登录");
+          const rawErrorMessage =
+            typeof error === "string" ? error : error?.message || "";
+          const isAuthRelatedError =
+            rawErrorMessage.includes("401") ||
+            rawErrorMessage.includes("登录") ||
+            rawErrorMessage.includes("权限") ||
+            rawErrorMessage.includes("token");
+          if (!isAuthRelatedError) {
+            ElMessage.error(error.message || "发生错误，请重新登录");
+          }
           await store.dispatch("user/resetAccessToken");
           next(`/login?redirect=${to.path}`);
           if (progressBar) VabProgress.done();

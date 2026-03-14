@@ -57,6 +57,24 @@
             <el-option label="按周" value="week" />
           </el-select>
         </div>
+        <div v-if="isSuperAdmin" class="filter-right">
+          <span class="filter-label">学校:</span>
+          <el-select
+            v-model="filters.schoolId"
+            clearable
+            class="filter-control"
+            size="default"
+            placeholder="全部学校"
+            @change="refreshView"
+          >
+            <el-option
+              v-for="item in schoolOptions"
+              :key="item.id"
+              :label="item.schoolName"
+              :value="item.id"
+            />
+          </el-select>
+        </div>
       </div>
     </el-card>
 
@@ -173,21 +191,28 @@ import {
 } from "@element-plus/icons-vue";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
+import { useStore } from "vuex";
 import {
   getDashboardOverview,
   getOrderTrend,
   getRevenueTrend,
+  getSchools,
   getServiceDistribution,
 } from "@/api/admin";
 import { formatMoney } from "@/utils/admin";
 
 const router = useRouter();
+const store = useStore();
+const profile = computed(() => store.getters["user/profile"]);
+const isSuperAdmin = computed(() => !!profile.value?.superAdmin);
 
 const loading = ref(false);
 const filters = ref({
   range: "7d",
   granularity: "day",
+  schoolId: undefined,
 });
+const schoolOptions = ref([]);
 
 const overview = ref({});
 const orderTrend = ref([]);
@@ -375,11 +400,14 @@ function setFallbackData() {
 async function loadData() {
   loading.value = true;
   try {
+    const params = {
+      schoolId: filters.value.schoolId || undefined,
+    };
     const [overviewRes, orderRes, revenueRes, distributionRes] = await Promise.all([
-      getDashboardOverview(),
-      getOrderTrend(),
-      getRevenueTrend(),
-      getServiceDistribution(),
+      getDashboardOverview(params),
+      getOrderTrend(params),
+      getRevenueTrend(params),
+      getServiceDistribution(params),
     ]);
     overview.value = overviewRes?.data || {};
     orderTrend.value = orderRes?.data || [];
@@ -495,7 +523,16 @@ function updateCharts() {
 }
 
 function refreshView() {
-  updateCharts();
+  loadData();
+}
+
+async function loadSchools() {
+  if (!isSuperAdmin.value) {
+    schoolOptions.value = [];
+    return;
+  }
+  const response = await getSchools();
+  schoolOptions.value = response.data || [];
 }
 
 function resizeCharts() {
@@ -518,6 +555,7 @@ watch(
 );
 
 onMounted(async () => {
+  await loadSchools();
   await loadData();
   window.addEventListener("resize", resizeCharts);
 });

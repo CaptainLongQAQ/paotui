@@ -56,9 +56,23 @@
             </span>
           </el-form-item>
 
+          <el-form-item prop="captchaCode">
+            <div class="captcha-row">
+              <el-input
+                v-model="form.captchaCode"
+                placeholder="请输入验证码"
+                tabindex="3"
+                @keydown.enter.prevent="handleLogin"
+              />
+              <div class="captcha-image-box" @click="loadCaptcha">
+                <img :src="captchaImage" class="captcha-image" alt="验证码" />
+              </div>
+            </div>
+          </el-form-item>
+
           <div class="form-actions">
             <el-checkbox v-model="rememberMe">记住我</el-checkbox>
-            <span class="forgot-password">默认账号见下方提示</span>
+            <span class="forgot-password" @click="loadCaptcha">看不清？点击刷新</span>
           </div>
 
           <el-button
@@ -94,110 +108,117 @@ import { useRouter } from "vue-router";
 import { useStore } from "vuex";
 import { title } from "@/config";
 import { isPassword } from "@/utils/validate";
+import { getLoginCaptcha } from "@/api/user";
 import { ElMessage } from "element-plus";
 import { Hide, View, User, Lock } from "@element-plus/icons-vue";
 
-// 创建路由实例
 const router = useRouter();
 const store = useStore();
 
-// 响应式状态
 const state = reactive({
   form: {
     username: "admin",
     password: "admin123456",
+    captchaCode: "",
+    captchaId: "",
   },
   rules: {
     username: [{ required: true, trigger: "blur", message: "请输入用户名" }],
     password: [
       { required: true, trigger: "blur", message: "请输入密码" },
       {
-        validator: (rule, value, callback) => {
+        validator: (_rule, value, callback) => {
           if (!isPassword(value)) {
             callback(new Error("密码长度必须大于等于6位"));
-          } else {
-            callback();
+            return;
           }
+          callback();
         },
         trigger: "blur",
       },
     ],
+    captchaCode: [{ required: true, trigger: "blur", message: "请输入验证码" }],
   },
   loading: false,
   passwordType: "password",
   redirect: undefined,
+  captchaImage: "",
 });
 
-// 使用refs获取表单DOM引用
 const loginForm = ref(null);
 const password = ref(null);
 const rememberMe = ref(false);
 
-// 计算属性
-const otherQuery = computed(() => {
-  return Object.keys(router.currentRoute.value.query).reduce((acc, cur) => {
-    if (cur !== "redirect") {
-      acc[cur] = router.currentRoute.value.query[cur];
+const otherQuery = computed(() =>
+  Object.keys(router.currentRoute.value.query).reduce((accumulator, key) => {
+    if (key !== "redirect") {
+      accumulator[key] = router.currentRoute.value.query[key];
     }
-    return acc;
-  }, {});
-});
+    return accumulator;
+  }, {})
+);
 
-// 显示/隐藏密码
 const showPwd = () => {
   state.passwordType = state.passwordType === "password" ? "" : "password";
-  // 等待DOM更新后聚焦
   nextTick(() => {
     password.value?.focus();
   });
 };
 
-// 处理登录
+const loadCaptcha = async () => {
+  try {
+    const { data } = await getLoginCaptcha();
+    state.form.captchaId = data?.captchaId || "";
+    state.captchaImage = data?.captchaImage || "";
+    state.form.captchaCode = "";
+  } catch (error) {
+    console.error("加载验证码失败:", error);
+    ElMessage.error("验证码加载失败，请稍后重试");
+  }
+};
+
 const handleLogin = (event) => {
   event?.preventDefault?.();
   event?.stopPropagation?.();
   loginForm.value?.validate(async (valid) => {
-    if (valid) {
-      if (!isPassword(state.form.password)) {
-        ElMessage.error("密码长度必须大于等于6位");
-        return;
-      }
+    if (!valid) return;
+    if (!isPassword(state.form.password)) {
+      ElMessage.error("密码长度必须大于等于6位");
+      return;
+    }
+    if (!state.form.captchaId) {
+      ElMessage.error("验证码已失效，请刷新后重试");
+      await loadCaptcha();
+      return;
+    }
 
-      state.loading = true;
-      try {
-        // 使用命名空间调用login action
-        await store.dispatch("user/login", state.form);
-
-        // 登录成功后，让导航守卫处理路由跳转
-        // 不需要手动获取用户信息和添加路由，导航守卫会处理
-        const { query } = router.currentRoute.value;
-        const targetPath = query.redirect || "/";
-
-        // 跳转到目标页面
-        router.replace({
-          path: targetPath,
-          query: otherQuery.value,
-        });
-
-        // 不再手动处理后续逻辑，让导航守卫处理
-      } catch (error) {
-        console.error("登录失败:", error);
-        ElMessage.error(error.message || "登录失败，请检查用户名和密码");
-        state.loading = false;
-      }
+    state.loading = true;
+    try {
+      await store.dispatch("user/login", { ...state.form });
+      const { query } = router.currentRoute.value;
+      const targetPath = query.redirect || "/";
+      router.replace({
+        path: targetPath,
+        query: otherQuery.value,
+      });
+    } catch (error) {
+      console.error("登录失败:", error);
+      ElMessage.error(error.message || "登录失败，请检查用户名、密码和验证码");
+      await loadCaptcha();
+    } finally {
+      state.loading = false;
     }
   });
 };
 
-// 生命周期钩子
-onMounted(() => {
+onMounted(async () => {
   if (router.currentRoute.value.query.redirect) {
     state.redirect = router.currentRoute.value.query.redirect;
   }
+  await loadCaptcha();
 });
 
-// 暴露给模板的变量
-const { form, rules, loading, passwordType, redirect } = toRefs(state);
+const { form, rules, loading, passwordType, captchaImage } = toRefs(state);
 </script>
 
 <style lang="scss" scoped>
@@ -278,6 +299,30 @@ const { form, rules, loading, passwordType, redirect } = toRefs(state);
   }
 }
 
+.captcha-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.captcha-image-box {
+  flex-shrink: 0;
+  width: 120px;
+  height: 40px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #dcdfe6;
+  cursor: pointer;
+  background: #f6f8fb;
+}
+
+.captcha-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 .form-actions {
   display: flex;
   justify-content: space-between;
@@ -285,7 +330,7 @@ const { form, rules, loading, passwordType, redirect } = toRefs(state);
 
   .forgot-password {
     color: #409eff;
-    text-decoration: none;
+    cursor: pointer;
 
     &:hover {
       text-decoration: underline;
@@ -317,20 +362,14 @@ const { form, rules, loading, passwordType, redirect } = toRefs(state);
 
   .create-account {
     color: #409eff;
-    text-decoration: none;
     margin-left: 5px;
-
-    &:hover {
-      text-decoration: underline;
-    }
   }
 }
 
 .login-image {
   width: 50%;
   position: relative;
-  background: url("~@/assets/login_images/background.jpg") center center
-    no-repeat;
+  background: url("~@/assets/login_images/background.jpg") center center no-repeat;
   background-size: cover;
 
   .overlay {
@@ -362,7 +401,6 @@ const { form, rules, loading, passwordType, redirect } = toRefs(state);
   }
 }
 
-// 响应式设计
 @media screen and (max-width: 992px) {
   .login-box {
     width: 100%;
@@ -417,47 +455,12 @@ const { form, rules, loading, passwordType, redirect } = toRefs(state);
     }
   }
 
-  .login-form {
-    .el-form-item {
-      margin-bottom: 15px;
-      width: 100%;
-    }
-
-    :deep(.el-input) {
-      width: 100%;
-
-      .el-input__wrapper {
-        width: 100%;
-        box-sizing: border-box;
-      }
-    }
+  .captcha-row {
+    gap: 8px;
   }
 
-  .login-button {
-    height: 45px;
-    font-size: 15px;
-    width: 100%;
-  }
-
-  .form-actions {
-    flex-direction: column;
-    align-items: flex-start;
-    width: 100%;
-
-    .forgot-password {
-      margin-top: 8px;
-    }
-  }
-}
-
-// 添加额外的小屏幕适配
-@media screen and (max-width: 375px) {
-  .login-form-container {
-    padding: 15px 10px;
-  }
-
-  .login-image {
-    height: 150px;
+  .captcha-image-box {
+    width: 100px;
   }
 }
 </style>

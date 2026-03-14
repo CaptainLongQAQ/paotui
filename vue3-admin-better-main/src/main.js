@@ -1,47 +1,57 @@
 import { createApp } from "vue";
 import App from "./App.vue";
 import router from "./router";
-import store from "@/store"; // 导入Vuex store
+import store from "@/store";
 import plugins from "./plugins";
 import { printLayoutsInfo } from "@/utils/printInfo";
-// 导入布局组件注册函数
 import { registerLayoutComponents } from "@/layouts/export";
-// 导入事件总线
 import eventBus from "@/utils/eventBus";
-// 导入配置
 import { title } from "@/config";
+import "@/config/permission";
 
-/**
- * @author https://github.com/zxwk1998/vue-admin-better （不想保留author可删除）
- * @description 生产环境默认都使用mock，如果正式用于生产环境时，记得去掉
- */
+const isDev =
+  typeof process !== "undefined" &&
+  process?.env?.NODE_ENV === "development";
 
-// 创建应用实例
+if (isDev && typeof window !== "undefined") {
+  const resizeObserverErrors = [
+    "ResizeObserver loop completed with undelivered notifications.",
+    "ResizeObserver loop limit exceeded",
+  ];
+  const shouldIgnoreResizeObserverError = (message) =>
+    resizeObserverErrors.some((item) => String(message || "").includes(item));
+
+  window.addEventListener(
+    "error",
+    (event) => {
+      if (shouldIgnoreResizeObserverError(event?.message)) {
+        event.stopImmediatePropagation();
+      }
+    },
+    true
+  );
+  window.addEventListener("unhandledrejection", (event) => {
+    const reason = event?.reason;
+    const message =
+      typeof reason === "string" ? reason : reason?.message || "";
+    if (shouldIgnoreResizeObserverError(message)) {
+      event.preventDefault();
+    }
+  });
+}
+
 const app = createApp(App);
 
-// 使用Vuex
 app.use(store);
-
 app.use(router);
-
-// 初始化所有插件
 plugins(app);
-
-// 注册所有布局组件
 registerLayoutComponents(app);
 
-// 添加事件总线到全局属性
 app.config.globalProperties.$eventBus = eventBus;
-
-// 添加全局标题
 app.config.globalProperties.$baseTitle = title;
 
-// 使全局属性在window上也可用
 window.$eventBus = eventBus;
 window.$baseTitle = title;
 
-// 打印layouts/index.js中的信息到控制台
 printLayoutsInfo();
-
-// 挂载应用
 app.mount("#vue-admin-better");

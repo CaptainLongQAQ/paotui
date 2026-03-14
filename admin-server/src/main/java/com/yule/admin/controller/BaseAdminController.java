@@ -5,6 +5,7 @@ import com.yule.admin.security.AdminSession;
 import com.yule.admin.security.AuthInterceptor;
 import com.yule.admin.store.InMemoryDataStore;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -61,6 +62,20 @@ public abstract class BaseAdminController {
 
     protected Set<Long> scopedCampusIdSet(HttpServletRequest request, InMemoryDataStore store) {
         return scopedCampusIds(request, store).stream().collect(Collectors.toSet());
+    }
+
+    protected Set<Long> resolveCampusScope(HttpServletRequest request, InMemoryDataStore store, Long schoolId) {
+        if (!isSuperAdmin(request)) {
+            return scopedCampusIdSet(request, store);
+        }
+        if (schoolId == null) {
+            return scopedCampusIdSet(request, store);
+        }
+        Map<String, Object> school = store.schoolById(schoolId);
+        if (school == null) {
+            throw new BizException(400, "学校不存在");
+        }
+        return store.campusIdsBySchoolId(schoolId).stream().collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
     protected boolean inCampusScope(HttpServletRequest request, InMemoryDataStore store, Object campusIdValue) {

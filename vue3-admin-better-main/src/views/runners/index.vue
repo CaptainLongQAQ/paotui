@@ -14,6 +14,16 @@
                 <el-option label="已驳回" :value="2" />
               </el-select>
             </el-form-item>
+            <el-form-item v-if="isSuperAdmin" label="学校">
+              <el-select v-model="applyQuery.schoolId" clearable placeholder="全部学校" style="width: 180px">
+                <el-option
+                  v-for="item in schoolOptions"
+                  :key="item.id"
+                  :label="item.schoolName"
+                  :value="item.id"
+                />
+              </el-select>
+            </el-form-item>
             <el-form-item>
               <el-button type="primary" @click="searchApply">查询</el-button>
               <el-button @click="resetApply">重置</el-button>
@@ -69,6 +79,16 @@
               <el-select v-model="runnerQuery.status" clearable placeholder="全部状态" style="width: 140px">
                 <el-option label="正常" :value="1" />
                 <el-option label="封禁" :value="0" />
+              </el-select>
+            </el-form-item>
+            <el-form-item v-if="isSuperAdmin" label="学校">
+              <el-select v-model="runnerQuery.schoolId" clearable placeholder="全部学校" style="width: 180px">
+                <el-option
+                  v-for="item in schoolOptions"
+                  :key="item.id"
+                  :label="item.schoolName"
+                  :value="item.id"
+                />
               </el-select>
             </el-form-item>
             <el-form-item>
@@ -233,9 +253,11 @@
 
 <script setup>
 import { computed, reactive, ref } from "vue";
+import { useStore } from "vuex";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
   approveRunnerApply,
+  getSchools,
   getRunnerApplyDetail,
   getRunnerApplyPage,
   getRunnerDetail,
@@ -245,6 +267,10 @@ import {
   updateRunnerServiceStatus,
 } from "@/api/admin";
 import { formatDateTime, formatMoney, formatPercent, getPageData } from "@/utils/admin";
+
+const store = useStore();
+const profile = computed(() => store.getters["user/profile"]);
+const isSuperAdmin = computed(() => !!profile.value?.superAdmin);
 
 const activeTab = ref("apply");
 const applyLoading = ref(false);
@@ -260,6 +286,7 @@ const rejectDialogVisible = ref(false);
 const punishDialogVisible = ref(false);
 const currentApplyId = ref();
 const currentRunnerId = ref();
+const schoolOptions = ref([]);
 
 const applyStatusMap = {
   0: { label: "待审核", type: "warning" },
@@ -267,8 +294,8 @@ const applyStatusMap = {
   2: { label: "已驳回", type: "danger" },
 };
 
-const applyQuery = reactive({ keyword: "", status: undefined, pageNum: 1, pageSize: 10 });
-const runnerQuery = reactive({ keyword: "", status: undefined, pageNum: 1, pageSize: 10 });
+const applyQuery = reactive({ keyword: "", status: undefined, schoolId: undefined, pageNum: 1, pageSize: 10 });
+const runnerQuery = reactive({ keyword: "", status: undefined, schoolId: undefined, pageNum: 1, pageSize: 10 });
 const rejectForm = reactive({ rejectReason: "" });
 const punishForm = reactive({ punishType: "警告", scoreDelta: 0, amount: 0, remark: "" });
 
@@ -308,6 +335,7 @@ function searchApply() {
 function resetApply() {
   applyQuery.keyword = "";
   applyQuery.status = undefined;
+  applyQuery.schoolId = undefined;
   applyQuery.pageNum = 1;
   loadApplies();
 }
@@ -320,8 +348,18 @@ function searchRunner() {
 function resetRunner() {
   runnerQuery.keyword = "";
   runnerQuery.status = undefined;
+  runnerQuery.schoolId = undefined;
   runnerQuery.pageNum = 1;
   loadRunners();
+}
+
+async function loadSchools() {
+  if (!isSuperAdmin.value) {
+    schoolOptions.value = [];
+    return;
+  }
+  const response = await getSchools();
+  schoolOptions.value = response.data || [];
 }
 
 async function viewApply(id) {
@@ -379,6 +417,7 @@ async function submitPunish() {
   await loadRunners();
 }
 
+loadSchools();
 loadApplies();
 loadRunners();
 </script>

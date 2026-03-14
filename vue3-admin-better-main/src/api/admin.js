@@ -1,13 +1,13 @@
 import request from "@/utils/request";
 
-export const getDashboardOverview = () =>
-  request({ url: "/dashboard/overview", method: "get" });
-export const getOrderTrend = () =>
-  request({ url: "/dashboard/order-trend", method: "get" });
-export const getRevenueTrend = () =>
-  request({ url: "/dashboard/revenue-trend", method: "get" });
-export const getServiceDistribution = () =>
-  request({ url: "/dashboard/service-distribution", method: "get" });
+export const getDashboardOverview = (params) =>
+  request({ url: "/dashboard/overview", method: "get", params });
+export const getOrderTrend = (params) =>
+  request({ url: "/dashboard/order-trend", method: "get", params });
+export const getRevenueTrend = (params) =>
+  request({ url: "/dashboard/revenue-trend", method: "get", params });
+export const getServiceDistribution = (params) =>
+  request({ url: "/dashboard/service-distribution", method: "get", params });
 
 export const getUserPage = (params) =>
   request({ url: "/users", method: "get", params });

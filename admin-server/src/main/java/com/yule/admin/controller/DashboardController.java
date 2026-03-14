@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -24,8 +25,9 @@ public class DashboardController extends BaseAdminController {
     }
 
     @GetMapping("/overview")
-    public ApiResponse<Map<String, Object>> overview(HttpServletRequest request) {
-        Set<Long> campusScope = scopedCampusIdSet(request, store);
+    public ApiResponse<Map<String, Object>> overview(HttpServletRequest request,
+                                                     @RequestParam(required = false) Long schoolId) {
+        Set<Long> campusScope = resolveCampusScope(request, store, schoolId);
         Map<String, Object> result = new LinkedHashMap<>();
         long activeRunnerCount = store.listRunners().stream()
             .filter(item -> inScope(item.get("campusId"), request, campusScope))
@@ -71,8 +73,9 @@ public class DashboardController extends BaseAdminController {
     }
 
     @GetMapping("/order-trend")
-    public ApiResponse<List<Map<String, Object>>> orderTrend(HttpServletRequest request) {
-        Set<Long> campusScope = scopedCampusIdSet(request, store);
+    public ApiResponse<List<Map<String, Object>>> orderTrend(HttpServletRequest request,
+                                                             @RequestParam(required = false) Long schoolId) {
+        Set<Long> campusScope = resolveCampusScope(request, store, schoolId);
         List<Map<String, Object>> data = new ArrayList<>();
         for (int i = 6; i >= 0; i--) {
             LocalDate targetDate = LocalDate.now().minusDays(i);
@@ -89,8 +92,9 @@ public class DashboardController extends BaseAdminController {
     }
 
     @GetMapping("/revenue-trend")
-    public ApiResponse<List<Map<String, Object>>> revenueTrend(HttpServletRequest request) {
-        Set<Long> campusScope = scopedCampusIdSet(request, store);
+    public ApiResponse<List<Map<String, Object>>> revenueTrend(HttpServletRequest request,
+                                                               @RequestParam(required = false) Long schoolId) {
+        Set<Long> campusScope = resolveCampusScope(request, store, schoolId);
         List<Map<String, Object>> data = new ArrayList<>();
         for (int i = 6; i >= 0; i--) {
             LocalDate targetDate = LocalDate.now().minusDays(i);
@@ -113,8 +117,9 @@ public class DashboardController extends BaseAdminController {
     }
 
     @GetMapping("/service-distribution")
-    public ApiResponse<List<Map<String, Object>>> serviceDistribution(HttpServletRequest request) {
-        Set<Long> campusScope = scopedCampusIdSet(request, store);
+    public ApiResponse<List<Map<String, Object>>> serviceDistribution(HttpServletRequest request,
+                                                                      @RequestParam(required = false) Long schoolId) {
+        Set<Long> campusScope = resolveCampusScope(request, store, schoolId);
         List<Map<String, Object>> data = store.listServiceTypes().stream()
             .map(item -> {
                 long count = store.listOrders().stream()
@@ -128,6 +133,6 @@ public class DashboardController extends BaseAdminController {
     }
 
     private boolean inScope(Object campusId, HttpServletRequest request, Set<Long> campusScope) {
-        return isSuperAdmin(request) || campusScope.contains(store.toLong(campusId));
+        return campusScope.contains(store.toLong(campusId));
     }
 }

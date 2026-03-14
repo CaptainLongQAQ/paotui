@@ -4,10 +4,30 @@
       <el-tabs v-model="activeTab">
         <el-tab-pane label="支付记录" name="payments">
           <div class="toolbar-row">
-            <el-input v-model="paymentQuery.keyword" clearable placeholder="订单号/支付单号/交易号" style="width: 320px" />
+            <el-input
+              v-model="paymentQuery.keyword"
+              clearable
+              placeholder="订单号/支付单号/交易号"
+              style="width: 320px"
+            />
             <el-select v-model="paymentQuery.status" clearable placeholder="支付状态" style="width: 140px">
               <el-option label="未支付" :value="0" />
               <el-option label="已支付" :value="1" />
+            </el-select>
+            <el-select
+              v-if="isSuperAdmin"
+              v-model="paymentQuery.schoolId"
+              clearable
+              filterable
+              placeholder="全部学校"
+              style="width: 180px"
+            >
+              <el-option
+                v-for="item in schoolOptions"
+                :key="item.id"
+                :label="item.schoolName"
+                :value="item.id"
+              />
             </el-select>
             <el-button type="primary" @click="searchPayments">查询</el-button>
           </div>
@@ -44,10 +64,30 @@
 
         <el-tab-pane label="退款记录" name="refunds">
           <div class="toolbar-row">
-            <el-input v-model="refundQuery.keyword" clearable placeholder="退款单号/退款原因" style="width: 320px" />
+            <el-input
+              v-model="refundQuery.keyword"
+              clearable
+              placeholder="退款单号/退款原因"
+              style="width: 320px"
+            />
             <el-select v-model="refundQuery.status" clearable placeholder="退款状态" style="width: 140px">
               <el-option label="待处理" :value="0" />
               <el-option label="已退款" :value="1" />
+            </el-select>
+            <el-select
+              v-if="isSuperAdmin"
+              v-model="refundQuery.schoolId"
+              clearable
+              filterable
+              placeholder="全部学校"
+              style="width: 180px"
+            >
+              <el-option
+                v-for="item in schoolOptions"
+                :key="item.id"
+                :label="item.schoolName"
+                :value="item.id"
+              />
             </el-select>
             <el-button type="primary" @click="searchRefunds">查询</el-button>
           </div>
@@ -78,7 +118,27 @@
 
         <el-tab-pane label="收益结算" name="incomes">
           <div class="toolbar-row">
-            <el-input v-model="incomeQuery.keyword" clearable placeholder="跑腿员编号/收益类型" style="width: 320px" />
+            <el-input
+              v-model="incomeQuery.keyword"
+              clearable
+              placeholder="跑腿员编号/收益类型"
+              style="width: 320px"
+            />
+            <el-select
+              v-if="isSuperAdmin"
+              v-model="incomeQuery.schoolId"
+              clearable
+              filterable
+              placeholder="全部学校"
+              style="width: 180px"
+            >
+              <el-option
+                v-for="item in schoolOptions"
+                :key="item.id"
+                :label="item.schoolName"
+                :value="item.id"
+              />
+            </el-select>
             <el-button type="primary" @click="searchIncomes">查询</el-button>
           </div>
           <el-table v-loading="incomeLoading" :data="incomes" border>
@@ -107,12 +167,32 @@
 
         <el-tab-pane label="提现审核" name="withdraws">
           <div class="toolbar-row">
-            <el-input v-model="withdrawQuery.keyword" clearable placeholder="提现单号/跑腿员编号" style="width: 320px" />
+            <el-input
+              v-model="withdrawQuery.keyword"
+              clearable
+              placeholder="提现单号/跑腿员编号"
+              style="width: 320px"
+            />
             <el-select v-model="withdrawQuery.status" clearable placeholder="提现状态" style="width: 140px">
               <el-option label="待审核" :value="0" />
               <el-option label="审核中" :value="1" />
               <el-option label="已驳回" :value="2" />
               <el-option label="已打款" :value="3" />
+            </el-select>
+            <el-select
+              v-if="isSuperAdmin"
+              v-model="withdrawQuery.schoolId"
+              clearable
+              filterable
+              placeholder="全部学校"
+              style="width: 180px"
+            >
+              <el-option
+                v-for="item in schoolOptions"
+                :key="item.id"
+                :label="item.schoolName"
+                :value="item.id"
+              />
             </el-select>
             <el-button type="primary" @click="searchWithdraws">查询</el-button>
           </div>
@@ -184,7 +264,8 @@
 </template>
 
 <script setup>
-import { reactive, ref } from "vue";
+import { computed, reactive, ref } from "vue";
+import { useStore } from "vuex";
 import { ElMessage } from "element-plus";
 import {
   applyRefund,
@@ -192,10 +273,15 @@ import {
   getPaymentPage,
   getRefundPage,
   getRunnerIncomePage,
+  getSchools,
   getWithdrawPage,
   rejectWithdraw,
 } from "@/api/admin";
 import { formatDateTime, formatMoney, getPageData } from "@/utils/admin";
+
+const store = useStore();
+const profile = computed(() => store.getters["user/profile"]);
+const isSuperAdmin = computed(() => !!profile.value?.superAdmin);
 
 const activeTab = ref("payments");
 const paymentsLoading = ref(false);
@@ -207,6 +293,7 @@ const payments = ref([]);
 const refunds = ref([]);
 const incomes = ref([]);
 const withdraws = ref([]);
+const schoolOptions = ref([]);
 
 const paymentTotal = ref(0);
 const refundTotal = ref(0);
@@ -217,12 +304,21 @@ const refundDialogVisible = ref(false);
 const rejectDialogVisible = ref(false);
 const currentWithdrawId = ref();
 
-const paymentQuery = reactive({ keyword: "", status: undefined, pageNum: 1, pageSize: 10 });
-const refundQuery = reactive({ keyword: "", status: undefined, pageNum: 1, pageSize: 10 });
-const incomeQuery = reactive({ keyword: "", pageNum: 1, pageSize: 10 });
-const withdrawQuery = reactive({ keyword: "", status: undefined, pageNum: 1, pageSize: 10 });
+const paymentQuery = reactive({ keyword: "", status: undefined, schoolId: undefined, pageNum: 1, pageSize: 10 });
+const refundQuery = reactive({ keyword: "", status: undefined, schoolId: undefined, pageNum: 1, pageSize: 10 });
+const incomeQuery = reactive({ keyword: "", schoolId: undefined, pageNum: 1, pageSize: 10 });
+const withdrawQuery = reactive({ keyword: "", status: undefined, schoolId: undefined, pageNum: 1, pageSize: 10 });
 const refundForm = reactive({ paymentId: "", refundAmount: 0, refundReason: "" });
 const rejectForm = reactive({ rejectReason: "" });
+
+async function loadSchools() {
+  if (!isSuperAdmin.value) {
+    schoolOptions.value = [];
+    return;
+  }
+  const response = await getSchools();
+  schoolOptions.value = response.data || [];
+}
 
 async function loadPayments() {
   paymentsLoading.value = true;
@@ -322,6 +418,7 @@ async function submitReject() {
   await loadWithdraws();
 }
 
+loadSchools();
 loadPayments();
 loadRefunds();
 loadIncomes();

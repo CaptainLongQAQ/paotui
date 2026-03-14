@@ -8,6 +8,13 @@ export async function login(data) {
   });
 }
 
+export function getLoginCaptcha() {
+  return request({
+    url: "/auth/captcha",
+    method: "get",
+  });
+}
+
 export function getUserInfo() {
   return request({
     url: "/auth/me",

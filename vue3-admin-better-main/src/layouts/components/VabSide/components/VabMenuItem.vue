@@ -6,11 +6,12 @@
     >
       <component :is="getIconComponent(routeChildren.meta.icon)" />
     </el-icon>
-    <span>{{ routeChildren.meta.title }}</span>
+    <span>{{ menuTitle }}</span>
   </el-menu-item>
 </template>
 
 <script setup>
+import { computed } from "vue";
 import { isExternal } from "@/utils/validate";
 import path from "path";
 import { faToElIcon } from "@/utils/vab";
@@ -38,6 +39,14 @@ const props = defineProps({
   },
 });
 
+const menuTitle = computed(() => {
+  return (
+    props.routeChildren?.meta?.title ||
+    props.routeChildren?.name ||
+    "未命名菜单"
+  );
+});
+
 const handlePath = (routePath) => {
   if (isExternal(routePath)) {
     return routePath;
@@ -50,7 +59,7 @@ const handlePath = (routePath) => {
 
 const handleLink = () => {
   const routePath = props.routeChildren.path;
-  const target = props.routeChildren.meta.target;
+  const target = props.routeChildren?.meta?.target;
 
   if (target === "_blank") {
     if (isExternal(routePath)) {

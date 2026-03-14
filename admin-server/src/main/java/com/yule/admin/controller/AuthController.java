@@ -7,10 +7,17 @@ import com.yule.admin.security.AdminTokenService;
 import com.yule.admin.store.InMemoryDataStore;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.NotBlank;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,16 +31,38 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 public class AuthController extends BaseAdminController {
 
+    private static final int CAPTCHA_EXPIRE_SECONDS = 120;
+    private static final String CAPTCHA_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+
     private final InMemoryDataStore store;
     private final AdminTokenService adminTokenService;
+    private final ConcurrentMap<String, CaptchaEntry> captchaCache = new ConcurrentHashMap<>();
 
     public AuthController(InMemoryDataStore store, AdminTokenService adminTokenService) {
         this.store = store;
         this.adminTokenService = adminTokenService;
     }
 
+    @GetMapping("/captcha")
+    public ApiResponse<Map<String, Object>> captcha() {
+        cleanupExpiredCaptcha();
+        String captchaId = UUID.randomUUID().toString().replace("-", "");
+        String captchaCode = randomCaptchaCode(4);
+        captchaCache.put(captchaId, new CaptchaEntry(captchaCode.toLowerCase(Locale.ROOT), LocalDateTime.now().plusSeconds(CAPTCHA_EXPIRE_SECONDS)));
+        String svg = buildCaptchaSvg(captchaCode);
+        String image = "data:image/svg+xml;base64," + Base64.getEncoder()
+            .encodeToString(svg.getBytes(StandardCharsets.UTF_8));
+        return ApiResponse.success(Map.of(
+            "captchaId", captchaId,
+            "captchaImage", image,
+            "expireSeconds", CAPTCHA_EXPIRE_SECONDS
+        ));
+    }
+
     @PostMapping("/login")
     public ApiResponse<Map<String, Object>> login(@RequestBody LoginRequest request) {
+        verifyCaptcha(request.captchaId(), request.captchaCode(), request.username());
+
         Map<String, Object> admin = store.listAdmins().stream()
             .filter(item -> request.username().equals(item.get("username")))
             .findFirst()
@@ -128,8 +157,74 @@ public class AuthController extends BaseAdminController {
         return result;
     }
 
+    private void verifyCaptcha(String captchaId, String captchaCode, String username) {
+        cleanupExpiredCaptcha();
+        if (captchaId == null || captchaId.isBlank() || captchaCode == null || captchaCode.isBlank()) {
+            store.addLoginLog(null, username, false, "验证码缺失");
+            throw new BizException(400, "验证码不能为空");
+        }
+        CaptchaEntry entry = captchaCache.remove(captchaId);
+        if (entry == null || entry.expireAt().isBefore(LocalDateTime.now())) {
+            store.addLoginLog(null, username, false, "验证码过期");
+            throw new BizException(400, "验证码已过期，请刷新后重试");
+        }
+        if (!entry.code().equals(captchaCode.trim().toLowerCase(Locale.ROOT))) {
+            store.addLoginLog(null, username, false, "验证码错误");
+            throw new BizException(400, "验证码错误");
+        }
+    }
+
+    private void cleanupExpiredCaptcha() {
+        LocalDateTime now = LocalDateTime.now();
+        captchaCache.entrySet().removeIf(item -> item.getValue().expireAt().isBefore(now));
+    }
+
+    private String randomCaptchaCode(int length) {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        StringBuilder builder = new StringBuilder(length);
+        for (int index = 0; index < length; index++) {
+            builder.append(CAPTCHA_CHARS.charAt(random.nextInt(CAPTCHA_CHARS.length())));
+        }
+        return builder.toString();
+    }
+
+    private String buildCaptchaSvg(String captchaCode) {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        StringBuilder noise = new StringBuilder();
+        for (int i = 0; i < 6; i++) {
+            noise.append("<line x1='").append(random.nextInt(120))
+                .append("' y1='").append(random.nextInt(40))
+                .append("' x2='").append(random.nextInt(120))
+                .append("' y2='").append(random.nextInt(40))
+                .append("' stroke='").append(randomColor(140, 220))
+                .append("' stroke-width='1' />");
+        }
+        for (int i = 0; i < 20; i++) {
+            noise.append("<circle cx='").append(random.nextInt(120))
+                .append("' cy='").append(random.nextInt(40))
+                .append("' r='1' fill='").append(randomColor(120, 220))
+                .append("' />");
+        }
+        return "<svg xmlns='http://www.w3.org/2000/svg' width='120' height='40' viewBox='0 0 120 40'>"
+            + "<rect width='120' height='40' fill='#f6f8fb'/>"
+            + noise
+            + "<text x='60' y='27' text-anchor='middle' font-family='Arial, sans-serif' font-size='24' letter-spacing='4' fill='#263238' font-weight='600'>"
+            + captchaCode
+            + "</text></svg>";
+    }
+
+    private String randomColor(int min, int max) {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        int red = random.nextInt(min, max);
+        int green = random.nextInt(min, max);
+        int blue = random.nextInt(min, max);
+        return String.format("#%02X%02X%02X", red, green, blue);
+    }
+
     public record LoginRequest(@NotBlank(message = "用户名不能为空") String username,
-                               @NotBlank(message = "密码不能为空") String password) {
+                               @NotBlank(message = "密码不能为空") String password,
+                               @NotBlank(message = "验证码ID不能为空") String captchaId,
+                               @NotBlank(message = "验证码不能为空") String captchaCode) {
     }
 
     public record UpdatePasswordRequest(@NotBlank(message = "原密码不能为空") String oldPassword,
@@ -137,5 +232,8 @@ public class AuthController extends BaseAdminController {
         public String usernameMasked() {
             return "password updated";
         }
+    }
+
+    private record CaptchaEntry(String code, LocalDateTime expireAt) {
     }
 }

@@ -32,11 +32,12 @@ public class FinanceAdminController extends BaseAdminController {
     public ApiResponse<PageResult<Map<String, Object>>> payments(HttpServletRequest request,
                                                                  @RequestParam(required = false) String keyword,
                                                                  @RequestParam(required = false) Integer status,
+                                                                 @RequestParam(required = false) Long schoolId,
                                                                  @RequestParam(defaultValue = "1") int pageNum,
                                                                  @RequestParam(defaultValue = "10") int pageSize) {
-        Set<Long> campusScope = scopedCampusIdSet(request, store);
+        Set<Long> campusScope = resolveCampusScope(request, store, schoolId);
         List<Map<String, Object>> records = store.listPayments().stream()
-            .filter(item -> paymentInScope(item, request, campusScope))
+            .filter(item -> paymentInScope(item, campusScope))
             .filter(item -> store.containsText(item.get("orderNo"), keyword) || store.containsText(item.get("payNo"), keyword) || store.containsText(item.get("transactionNo"), keyword))
             .filter(item -> status == null || Objects.equals(store.toInt(item.get("payStatus")), status))
             .sorted((a, b) -> String.valueOf(b.get("createdTime")).compareTo(String.valueOf(a.get("createdTime"))))
@@ -48,11 +49,12 @@ public class FinanceAdminController extends BaseAdminController {
     public ApiResponse<PageResult<Map<String, Object>>> refunds(HttpServletRequest request,
                                                                 @RequestParam(required = false) String keyword,
                                                                 @RequestParam(required = false) Integer status,
+                                                                @RequestParam(required = false) Long schoolId,
                                                                 @RequestParam(defaultValue = "1") int pageNum,
                                                                 @RequestParam(defaultValue = "10") int pageSize) {
-        Set<Long> campusScope = scopedCampusIdSet(request, store);
+        Set<Long> campusScope = resolveCampusScope(request, store, schoolId);
         List<Map<String, Object>> records = store.listRefunds().stream()
-            .filter(item -> refundInScope(item, request, campusScope))
+            .filter(item -> refundInScope(item, campusScope))
             .filter(item -> store.containsText(item.get("refundNo"), keyword) || store.containsText(item.get("refundReason"), keyword))
             .filter(item -> status == null || Objects.equals(store.toInt(item.get("refundStatus")), status))
             .sorted((a, b) -> String.valueOf(b.get("createdTime")).compareTo(String.valueOf(a.get("createdTime"))))
@@ -87,9 +89,10 @@ public class FinanceAdminController extends BaseAdminController {
     @GetMapping("/api/admin/runner-incomes")
     public ApiResponse<PageResult<Map<String, Object>>> runnerIncomes(HttpServletRequest request,
                                                                       @RequestParam(required = false) String keyword,
+                                                                      @RequestParam(required = false) Long schoolId,
                                                                       @RequestParam(defaultValue = "1") int pageNum,
                                                                       @RequestParam(defaultValue = "10") int pageSize) {
-        Set<Long> campusScope = scopedCampusIdSet(request, store);
+        Set<Long> campusScope = resolveCampusScope(request, store, schoolId);
         List<Map<String, Object>> records = store.listRunnerIncomes().stream()
             .map(item -> {
                 Map<String, Object> result = store.cloneRecord(item);
@@ -98,7 +101,7 @@ public class FinanceAdminController extends BaseAdminController {
                 result.put("campusId", runner == null ? null : runner.get("campusId"));
                 return result;
             })
-            .filter(item -> isSuperAdmin(request) || campusScope.contains(store.toLong(item.get("campusId"))))
+            .filter(item -> campusScope.contains(store.toLong(item.get("campusId"))))
             .filter(item -> store.containsText(item.get("runnerNo"), keyword) || store.containsText(item.get("incomeType"), keyword))
             .sorted((a, b) -> String.valueOf(b.get("createdTime")).compareTo(String.valueOf(a.get("createdTime"))))
             .map(item -> enrichSchoolCampus(store, item))
@@ -110,9 +113,10 @@ public class FinanceAdminController extends BaseAdminController {
     public ApiResponse<PageResult<Map<String, Object>>> withdraws(HttpServletRequest request,
                                                                   @RequestParam(required = false) Integer status,
                                                                   @RequestParam(required = false) String keyword,
+                                                                  @RequestParam(required = false) Long schoolId,
                                                                   @RequestParam(defaultValue = "1") int pageNum,
                                                                   @RequestParam(defaultValue = "10") int pageSize) {
-        Set<Long> campusScope = scopedCampusIdSet(request, store);
+        Set<Long> campusScope = resolveCampusScope(request, store, schoolId);
         List<Map<String, Object>> records = store.listWithdraws().stream()
             .map(item -> {
                 Map<String, Object> result = store.cloneRecord(item);
@@ -121,7 +125,7 @@ public class FinanceAdminController extends BaseAdminController {
                 result.put("campusId", runner == null ? null : runner.get("campusId"));
                 return result;
             })
-            .filter(item -> isSuperAdmin(request) || campusScope.contains(store.toLong(item.get("campusId"))))
+            .filter(item -> campusScope.contains(store.toLong(item.get("campusId"))))
             .filter(item -> status == null || Objects.equals(store.toInt(item.get("status")), status))
             .filter(item -> store.containsText(item.get("withdrawNo"), keyword) || store.containsText(item.get("runnerNo"), keyword))
             .sorted((a, b) -> String.valueOf(b.get("createdTime")).compareTo(String.valueOf(a.get("createdTime"))))
@@ -187,19 +191,27 @@ public class FinanceAdminController extends BaseAdminController {
             .orElseThrow(() -> new BizException("订单不存在"));
     }
 
-    private boolean paymentInScope(Map<String, Object> payment, HttpServletRequest request, Set<Long> campusScope) {
-        if (isSuperAdmin(request)) {
-            return true;
+    private boolean paymentInScope(Map<String, Object> payment, Set<Long> campusScope) {
+        Long orderId = store.toLong(payment.get("orderId"));
+        Map<String, Object> order = store.listOrders().stream()
+            .filter(item -> Objects.equals(store.toLong(item.get("id")), orderId))
+            .findFirst()
+            .orElse(null);
+        if (order == null) {
+            return false;
         }
-        Map<String, Object> order = orderById(store.toLong(payment.get("orderId")));
         return campusScope.contains(store.toLong(order.get("campusId")));
     }
 
-    private boolean refundInScope(Map<String, Object> refund, HttpServletRequest request, Set<Long> campusScope) {
-        if (isSuperAdmin(request)) {
-            return true;
+    private boolean refundInScope(Map<String, Object> refund, Set<Long> campusScope) {
+        Long orderId = store.toLong(refund.get("orderId"));
+        Map<String, Object> order = store.listOrders().stream()
+            .filter(item -> Objects.equals(store.toLong(item.get("id")), orderId))
+            .findFirst()
+            .orElse(null);
+        if (order == null) {
+            return false;
         }
-        Map<String, Object> order = orderById(store.toLong(refund.get("orderId")));
         return campusScope.contains(store.toLong(order.get("campusId")));
     }
 

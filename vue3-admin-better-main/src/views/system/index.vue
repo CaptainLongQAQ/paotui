@@ -39,6 +39,7 @@
             <el-table-column prop="nickname" label="昵称" min-width="120" />
             <el-table-column prop="phone" label="手机号" min-width="140" />
             <el-table-column prop="email" label="邮箱" min-width="180" />
+            <el-table-column prop="schoolName" label="所属学校" min-width="140" />
             <el-table-column prop="status" label="状态" min-width="90" />
             <el-table-column label="角色" min-width="220">
               <template #default="scope">{{ (scope.row.roles || []).map((item) => item.roleName).join('、') || '-' }}</template>
@@ -186,10 +187,26 @@
     <el-dialog v-model="adminDialogVisible" :title="adminForm.id ? '编辑管理员' : '新增管理员'" width="560px">
       <el-form :model="adminForm" label-width="100px">
         <el-form-item label="用户名"><el-input v-model="adminForm.username" :disabled="!!adminForm.id" /></el-form-item>
-        <el-form-item label="密码"><el-input v-model="adminForm.password" placeholder="新增时必填" /></el-form-item>
+        <el-form-item label="密码"><el-input v-model="adminForm.password" placeholder="新增时必填，至少6位" /></el-form-item>
         <el-form-item label="昵称"><el-input v-model="adminForm.nickname" /></el-form-item>
         <el-form-item label="手机号"><el-input v-model="adminForm.phone" /></el-form-item>
         <el-form-item label="邮箱"><el-input v-model="adminForm.email" /></el-form-item>
+        <el-form-item v-if="isSuperAdmin" label="所属学校">
+          <el-select
+            v-model="adminForm.schoolId"
+            clearable
+            filterable
+            style="width: 100%"
+            placeholder="请选择学校"
+          >
+            <el-option
+              v-for="school in schoolOptions"
+              :key="school.id"
+              :label="school.schoolName"
+              :value="school.id"
+            />
+          </el-select>
+        </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="adminForm.status" style="width: 100%">
             <el-option label="启用" :value="1" />
@@ -274,6 +291,7 @@ import {
   getMessageTemplates,
   getOperLogPage,
   getParams,
+  getSchools,
   getRoleMenus,
   getRoles,
   updateAdmin,
@@ -285,6 +303,7 @@ import { cloneData, formatDateTime, getPageData } from "@/utils/admin";
 
 const store = useStore();
 const profile = computed(() => store.getters["user/profile"]);
+const isSuperAdmin = computed(() => !!profile.value?.superAdmin);
 
 const activeTab = ref("admins");
 const adminLoading = ref(false);
@@ -297,6 +316,12 @@ const loginLogLoading = ref(false);
 
 const admins = ref([]);
 const roles = ref([]);
+const schoolOptions = ref([]);
+const superAdminRoleIds = computed(() =>
+  (roles.value || [])
+    .filter((item) => item?.roleCode === "SUPER_ADMIN")
+    .map((item) => Number(item.id))
+);
 const menus = ref([]);
 const paramsList = ref([]);
 const templates = ref([]);
@@ -327,6 +352,7 @@ const adminForm = reactive({
   nickname: "",
   phone: "",
   email: "",
+  schoolId: undefined,
   status: 1,
   roleIds: [],
 });
@@ -353,6 +379,15 @@ async function loadRoles() {
   } finally {
     roleLoading.value = false;
   }
+}
+
+async function loadSchools() {
+  if (!isSuperAdmin.value) {
+    schoolOptions.value = [];
+    return;
+  }
+  const response = await getSchools();
+  schoolOptions.value = response.data || [];
 }
 
 async function loadMenus() {
@@ -409,7 +444,16 @@ async function loadLoginLogs() {
   }
 }
 
+function hasSuperAdminRole(roleIds) {
+  if (!Array.isArray(roleIds) || !roleIds.length) return false;
+  const roleIdSet = new Set(superAdminRoleIds.value);
+  return roleIds.some((item) => roleIdSet.has(Number(item)));
+}
+
 function openAdminDialog(row) {
+  if (isSuperAdmin.value && !schoolOptions.value.length) {
+    loadSchools();
+  }
   Object.assign(
     adminForm,
     row
@@ -420,6 +464,7 @@ function openAdminDialog(row) {
           nickname: row.nickname,
           phone: row.phone,
           email: row.email,
+          schoolId: row.schoolId,
           status: row.status,
           roleIds: (row.roles || []).map((item) => item.id),
         }
@@ -430,6 +475,7 @@ function openAdminDialog(row) {
           nickname: "",
           phone: "",
           email: "",
+          schoolId: profile.value?.schoolId,
           status: 1,
           roleIds: [],
         }
@@ -441,6 +487,32 @@ const openAdminRoles = openAdminDialog;
 
 async function submitAdmin() {
   const payload = cloneData(adminForm);
+  if (!adminForm.id) {
+    const username = String(payload.username || "").trim();
+    const password = String(payload.password || "").trim();
+    if (username.length < 6) {
+      ElMessage.warning("管理员账号长度不能少于6位");
+      return;
+    }
+    if (password.length < 6) {
+      ElMessage.warning("管理员密码长度不能少于6位");
+      return;
+    }
+  } else if (payload.password && String(payload.password).trim().length < 6) {
+    ElMessage.warning("管理员密码长度不能少于6位");
+    return;
+  }
+  if (!isSuperAdmin.value) {
+    delete payload.schoolId;
+  }
+  if (
+    isSuperAdmin.value &&
+    !hasSuperAdminRole(payload.roleIds) &&
+    (payload.schoolId === undefined || payload.schoolId === null || payload.schoolId === "")
+  ) {
+    ElMessage.warning("普通管理员必须选择所属学校");
+    return;
+  }
   if (adminForm.id) {
     const { roleIds, ...updatePayload } = payload;
     if (!updatePayload.password) delete updatePayload.password;
@@ -476,7 +548,21 @@ async function submitRole() {
     ElMessage.warning("当前后端暂未提供角色编辑接口，请使用菜单授权功能");
     return;
   }
-  await createRole(cloneData(roleForm));
+  const roleCode = (roleForm.roleCode || "").trim();
+  const roleName = (roleForm.roleName || "").trim();
+  if (!roleCode) {
+    ElMessage.warning("请输入角色编码");
+    return;
+  }
+  if (!roleName) {
+    ElMessage.warning("请输入角色名称");
+    return;
+  }
+  await createRole({
+    ...cloneData(roleForm),
+    roleCode,
+    roleName,
+  });
   ElMessage.success("角色保存成功");
   roleDialogVisible.value = false;
   await loadRoles();
@@ -535,6 +621,7 @@ async function submitPassword() {
 
 loadAdmins();
 loadRoles();
+loadSchools();
 loadMenus();
 loadParams();
 loadTemplates();
