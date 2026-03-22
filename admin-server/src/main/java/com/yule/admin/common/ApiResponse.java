@@ -1,6 +1,21 @@
 package com.yule.admin.common;
 
-public record ApiResponse<T>(int code, String message, T data) {
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Accessors(fluent = true)
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
+public class ApiResponse<T> {
+
+    private int code;
+    private String message;
+    private T data;
 
     public static <T> ApiResponse<T> success(T data) {
         return new ApiResponse<>(0, "success", data);

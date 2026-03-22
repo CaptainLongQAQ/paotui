@@ -2,13 +2,43 @@
   <view class="card hero-card">
     <view class="row-between detail-head">
       <view>
-        <view class="section-title">{{detail.title}}</view>
-        <view class="section-desc">订单号：{{detail.orderNo}}</view>
+        <view class="eyebrow">订单详情</view>
+        <view class="section-title mt-16">{{detail.title}}</view>
+        <view class="section-desc mt-16">订单号：{{detail.orderNo}}</view>
       </view>
-      <van-tag custom-class="{{detail.status === 'WAIT_PAY' ? 'v-tag-warn' : 'v-tag'}}">{{detail.statusText}}</van-tag>
+      <view class="status-chip status-chip--{{detail.statusTone}}">{{detail.statusText}}</view>
     </view>
     <view class="price-strong mt-24">¥{{detail.payAmountText}}</view>
     <view class="section-desc">预计时间：{{detail.expectTimeText || '系统派单后更新'}}</view>
+    <view class="hero-meta-grid mt-24">
+      <view class="hero-meta-card">
+        <view class="caption">服务类型</view>
+        <view class="hero-meta-value">{{detail.serviceTypeName || '校园服务'}}</view>
+      </view>
+      <view class="hero-meta-card">
+        <view class="caption">下单时间</view>
+        <view class="hero-meta-value">{{detail.createdTimeText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card progress-card">
+    <view class="row-between">
+      <view class="section-title">进度总览</view>
+      <view class="surface-chip">{{detail.progressSummary}}</view>
+    </view>
+    <view class="progress-steps mt-24">
+      <block wx:for="{{detail.progressSteps}}" wx:key="key">
+        <view class="progress-step">
+          <view class="progress-step-main">
+            <view class="progress-step-dot progress-step-dot--{{item.state}}">{{item.stepNo}}</view>
+            <view wx:if="{{!item.isLast}}" class="progress-step-tail progress-step-tail--{{item.tailState}}"></view>
+          </view>
+          <view class="progress-step-label progress-step-label--{{item.state}}">{{item.label}}</view>
+        </view>
+      </block>
+    </view>
+    <view class="section-desc mt-24">{{detail.progressNote}}</view>
   </view>
 
   <view class="card">
@@ -22,12 +52,40 @@
   </view>
 
   <view class="card">
-    <view class="section-title">订单轨迹</view>
+    <view class="row-between">
+      <view class="section-title">费用明细</view>
+      <view class="surface-chip">合计 ¥{{detail.payAmountText}}</view>
+    </view>
+    <view class="summary-row mt-24"><text class="muted">基础费用</text><text>¥{{detail.baseFeeText}}</text></view>
+    <view class="summary-row" wx:if="{{detail.extraFeeText !== '0.00'}}"><text class="muted">附加费用</text><text>¥{{detail.extraFeeText}}</text></view>
+    <view class="summary-row" wx:if="{{detail.discountAmount && detail.discountAmount > 0}}"><text class="muted">优惠减免</text><text class="danger">-¥{{detail.discountAmountText}}</text></view>
+    <view class="summary-row"><text class="muted">实付金额</text><text class="price-accent">¥{{detail.payAmountText}}</text></view>
+  </view>
+
+  <view class="card timeline-card">
+    <view class="row-between">
+      <view class="section-title">订单轨迹</view>
+      <view class="surface-chip">实时同步</view>
+    </view>
     <block wx:if="{{logs.length}}">
+      <view class="track-highlight mt-24">
+        <view class="caption">当前进度</view>
+        <view class="track-highlight-title">{{logs[0].title}}</view>
+        <view class="section-desc mt-16">{{logs[0].statusText}} · {{logs[0].timeText}}</view>
+      </view>
       <block wx:for="{{logs}}" wx:key="id">
-        <view class="timeline-item">
-          <view class="timeline-item-title">{{item.title}}</view>
-          <view class="section-desc">{{item.timeText}}</view>
+        <view class="timeline-entry {{item.isLatest ? 'timeline-entry--active' : ''}}">
+          <view class="timeline-axis">
+            <view class="timeline-dot timeline-dot--{{item.tone}} {{item.isLatest ? 'timeline-dot--pulse' : ''}}"></view>
+            <view wx:if="{{!item.isLast}}" class="timeline-line"></view>
+          </view>
+          <view class="timeline-content">
+            <view class="timeline-top">
+              <view class="timeline-item-title">{{item.title}}</view>
+              <view class="timeline-status">{{item.statusText}}</view>
+            </view>
+            <view class="section-desc mt-16">{{item.timeText}}</view>
+          </view>
         </view>
       </block>
     </block>
@@ -35,13 +93,21 @@
   </view>
 
   <view class="detail-actions {{detail.status === 'WAIT_PAY' || detail.status === 'IN_PROGRESS' ? 'detail-actions--single' : ''}}" wx:if="{{detail.status === 'WAIT_PAY' || detail.status === 'WAIT_CONFIRM' || detail.status === 'FINISHED' || detail.status === 'IN_PROGRESS'}}">
-    <van-button wx:if="{{detail.status === 'WAIT_PAY'}}" custom-class="v-btn-primary" bind:click="handlePay">立即支付</van-button>
-    <van-button wx:if="{{detail.status === 'WAIT_CONFIRM'}}" custom-class="v-btn-primary" bind:click="handleConfirm">确认完成</van-button>
-    <van-button wx:if="{{detail.status === 'FINISHED'}}" custom-class="v-btn-ghost" bind:click="handleComment">服务评价</van-button>
-    <van-button wx:if="{{detail.status === 'FINISHED' || detail.status === 'IN_PROGRESS' || detail.status === 'WAIT_CONFIRM'}}" custom-class="v-btn-danger" bind:click="handleComplaint">售后投诉</van-button>
+    <view wx:if="{{detail.status === 'WAIT_PAY'}}" class="detail-action-cell">
+      <button class="detail-btn detail-btn--primary" bindtap="handlePay">立即支付</button>
+    </view>
+    <view wx:if="{{detail.status === 'WAIT_CONFIRM'}}" class="detail-action-cell">
+      <button class="detail-btn detail-btn--primary" bindtap="handleConfirm">确认完成</button>
+    </view>
+    <view wx:if="{{detail.status === 'FINISHED'}}" class="detail-action-cell">
+      <button class="detail-btn detail-btn--soft" bindtap="handleComment">服务评价</button>
+    </view>
+    <view wx:if="{{detail.status === 'FINISHED' || detail.status === 'IN_PROGRESS' || detail.status === 'WAIT_CONFIRM'}}" class="detail-action-cell">
+      <button class="detail-btn detail-btn--danger" bindtap="handleComplaint">售后投诉</button>
+    </view>
   </view>
 
   <view wx:if="{{detail.status === 'WAIT_PAY' || detail.status === 'WAIT_ACCEPT'}}" class="detail-cancel-fab">
-    <van-button custom-class="v-btn-danger detail-cancel-btn" bind:click="handleCancel">取消订单</van-button>
+    <button class="detail-btn detail-btn--danger detail-cancel-btn" bindtap="handleCancel">取消订单</button>
   </view>
 </view>

@@ -11,6 +11,6 @@ const config = {
     profile: 'yule_app_profile',
     mockDb: 'yule_app_mock_db'
   }
-}
+}   
 
 module.exports = config

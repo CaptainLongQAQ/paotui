@@ -31,10 +31,11 @@
           </el-form>
 
           <el-table v-loading="applyLoading" :data="applyTableData" border>
+            <el-table-column prop="schoolName" label="学校" min-width="150" />
             <el-table-column prop="realName" label="姓名" min-width="100" />
             <el-table-column prop="phone" label="手机号" min-width="140" />
             <el-table-column prop="studentNo" label="学号" min-width="120" />
-            <el-table-column prop="campusId" label="校区ID" width="90" />
+            <el-table-column prop="campusName" label="校区" min-width="120" />
             <el-table-column prop="status" label="状态" width="100">
               <template #default="scope">
                 <el-tag :type="applyStatusMap[scope.row.status]?.type || 'info'">
@@ -98,6 +99,8 @@
           </el-form>
 
           <el-table v-loading="runnerLoading" :data="runnerTableData" border>
+            <el-table-column prop="schoolName" label="学校" min-width="150" />
+            <el-table-column prop="campusName" label="校区" min-width="120" />
             <el-table-column prop="runnerNo" label="跑腿员编号" min-width="150" />
             <el-table-column prop="nickname" label="昵称" min-width="120" />
             <el-table-column prop="phone" label="手机号" min-width="140" />
@@ -122,10 +125,11 @@
             <el-table-column prop="createdTime" label="加入时间" min-width="170">
               <template #default="scope">{{ formatDateTime(scope.row.createdTime) }}</template>
             </el-table-column>
-            <el-table-column label="操作" fixed="right" width="260">
+            <el-table-column label="操作" fixed="right" width="320">
               <template #default="scope">
                 <el-space wrap>
                   <el-button link type="primary" @click="viewRunner(scope.row.id)">详情</el-button>
+                  <el-button link type="primary" @click="openEditDialog(scope.row)">编辑</el-button>
                   <el-button link type="warning" @click="toggleRunnerService(scope.row)">
                     {{ scope.row.serviceStatus === 1 ? "暂停接单" : "恢复接单" }}
                   </el-button>
@@ -159,7 +163,7 @@
           <el-descriptions-item label="学号">{{ applyDetail.studentNo }}</el-descriptions-item>
           <el-descriptions-item label="状态">{{ applyStatusMap[applyDetail.status]?.label }}</el-descriptions-item>
           <el-descriptions-item label="身份证号">{{ applyDetail.idCard }}</el-descriptions-item>
-          <el-descriptions-item label="校区ID">{{ applyDetail.campusId }}</el-descriptions-item>
+          <el-descriptions-item label="校区">{{ applyDetail.campusName || "-" }}</el-descriptions-item>
           <el-descriptions-item label="提交时间">{{ formatDateTime(applyDetail.createdTime) }}</el-descriptions-item>
           <el-descriptions-item label="审核时间">{{ formatDateTime(applyDetail.auditTime) }}</el-descriptions-item>
         </el-descriptions>
@@ -248,6 +252,74 @@
         <el-button type="primary" @click="submitPunish">提交处罚</el-button>
       </template>
     </el-dialog>
+
+    <el-dialog v-model="editDialogVisible" title="编辑跑腿员信息" width="560px">
+      <el-form :model="editForm" label-width="110px">
+        <el-form-item label="学校">
+          <el-select
+            v-if="isSuperAdmin"
+            v-model="editForm.schoolId"
+            placeholder="请选择学校"
+            style="width: 100%"
+            @change="handleEditSchoolChange"
+          >
+            <el-option
+              v-for="item in schoolOptions"
+              :key="item.id"
+              :label="item.schoolName"
+              :value="item.id"
+            />
+          </el-select>
+          <el-input v-else :model-value="editForm.schoolName || '-'" disabled />
+        </el-form-item>
+        <el-form-item label="校区">
+          <el-select v-model="editForm.campusId" placeholder="请选择校区" style="width: 100%">
+            <el-option
+              v-for="item in filteredEditCampusOptions"
+              :key="item.id"
+              :label="item.campusName"
+              :value="item.id"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="跑腿员编号">
+          <el-input :model-value="editForm.runnerNo || '-'" disabled />
+        </el-form-item>
+        <el-form-item label="昵称">
+          <el-input v-model="editForm.nickname" maxlength="20" placeholder="请输入昵称" />
+        </el-form-item>
+        <el-form-item label="手机号">
+          <el-input
+            v-model="editForm.phone"
+            maxlength="11"
+            placeholder="请输入手机号"
+            @input="editForm.phone = String(editForm.phone || '').replace(/\D/g, '').slice(0, 11)"
+          />
+        </el-form-item>
+        <el-form-item label="账号状态">
+          <el-select v-model="editForm.status" style="width: 100%">
+            <el-option label="正常" :value="1" />
+            <el-option label="封禁" :value="0" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="接单状态">
+          <el-select v-model="editForm.serviceStatus" style="width: 100%">
+            <el-option label="可接单" :value="1" />
+            <el-option label="暂停接单" :value="0" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="信用分">
+          <el-input-number v-model="editForm.creditScore" :min="0" :max="100" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="最大处理中单量">
+          <el-input-number v-model="editForm.maxProcessingCount" :min="1" style="width: 100%" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="editDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitEdit">保存</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -257,13 +329,15 @@ import { useStore } from "vuex";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
   approveRunnerApply,
-  getSchools,
   getRunnerApplyDetail,
   getRunnerApplyPage,
+  getRunnerCampuses,
   getRunnerDetail,
   getRunnerPage,
+  getSchools,
   punishRunner,
   rejectRunnerApply,
+  updateRunner,
   updateRunnerServiceStatus,
 } from "@/api/admin";
 import { formatDateTime, formatMoney, formatPercent, getPageData } from "@/utils/admin";
@@ -284,9 +358,11 @@ const applyDetail = ref(null);
 const runnerDetail = ref(null);
 const rejectDialogVisible = ref(false);
 const punishDialogVisible = ref(false);
+const editDialogVisible = ref(false);
 const currentApplyId = ref();
 const currentRunnerId = ref();
 const schoolOptions = ref([]);
+const campusOptions = ref([]);
 
 const applyStatusMap = {
   0: { label: "待审核", type: "warning" },
@@ -298,10 +374,33 @@ const applyQuery = reactive({ keyword: "", status: undefined, schoolId: undefine
 const runnerQuery = reactive({ keyword: "", status: undefined, schoolId: undefined, pageNum: 1, pageSize: 10 });
 const rejectForm = reactive({ rejectReason: "" });
 const punishForm = reactive({ punishType: "警告", scoreDelta: 0, amount: 0, remark: "" });
+const editForm = reactive({
+  id: undefined,
+  schoolId: undefined,
+  campusId: undefined,
+  schoolName: "",
+  campusName: "",
+  runnerNo: "",
+  nickname: "",
+  phone: "",
+  status: 1,
+  serviceStatus: 1,
+  creditScore: 100,
+  maxProcessingCount: 3,
+});
 
 const activeDetailTitle = computed(() =>
   activeTab.value === "apply" ? "申请详情" : "跑腿员详情"
 );
+const filteredEditCampusOptions = computed(() => {
+  if (isSuperAdmin.value) {
+    if (!editForm.schoolId) {
+      return campusOptions.value;
+    }
+    return campusOptions.value.filter((item) => Number(item.schoolId) === Number(editForm.schoolId));
+  }
+  return campusOptions.value;
+});
 
 async function loadApplies() {
   applyLoading.value = true;
@@ -362,6 +461,11 @@ async function loadSchools() {
   schoolOptions.value = response.data || [];
 }
 
+async function loadCampuses() {
+  const response = await getRunnerCampuses();
+  campusOptions.value = response.data || [];
+}
+
 async function viewApply(id) {
   const response = await getRunnerApplyDetail(id);
   applyDetail.value = response.data;
@@ -401,6 +505,71 @@ async function toggleRunnerService(row) {
   await loadRunners();
 }
 
+async function openEditDialog(row) {
+  if (!campusOptions.value.length) {
+    await loadCampuses();
+  }
+  const response = await getRunnerDetail(row.id);
+  const data = response.data || {};
+  editForm.id = row.id;
+  editForm.schoolId = Number(data.schoolId ?? row.schoolId ?? 0) || undefined;
+  editForm.campusId = Number(data.campusId ?? row.campusId ?? 0) || undefined;
+  editForm.schoolName = data.schoolName || row.schoolName || "";
+  editForm.campusName = data.campusName || row.campusName || "";
+  editForm.runnerNo = data.runnerNo || row.runnerNo || "";
+  editForm.nickname = data.userInfo?.nickname || row.nickname || "";
+  editForm.phone = data.userInfo?.phone || row.phone || "";
+  editForm.status = Number(data.status ?? row.status ?? 1);
+  editForm.serviceStatus = Number(data.serviceStatus ?? row.serviceStatus ?? 1);
+  editForm.creditScore = Number(data.creditScore ?? row.creditScore ?? 100);
+  editForm.maxProcessingCount = Number(data.maxProcessingCount ?? row.maxProcessingCount ?? 3);
+  editDialogVisible.value = true;
+}
+
+async function submitEdit() {
+  const nickname = (editForm.nickname || "").trim();
+  const phone = String(editForm.phone || "").replace(/\D/g, "").slice(0, 11);
+  editForm.phone = phone;
+  if (!nickname) {
+    ElMessage.warning("请输入昵称");
+    return;
+  }
+  if (!/^1\d{10}$/.test(phone)) {
+    ElMessage.warning("请输入正确的11位手机号");
+    return;
+  }
+  if (!editForm.campusId) {
+    ElMessage.warning("请选择校区");
+    return;
+  }
+  await updateRunner(editForm.id, {
+    schoolId: editForm.schoolId,
+    campusId: editForm.campusId,
+    nickname,
+    phone,
+    status: editForm.status,
+    serviceStatus: editForm.serviceStatus,
+    creditScore: editForm.creditScore,
+    maxProcessingCount: editForm.maxProcessingCount,
+  });
+  ElMessage.success("跑腿员信息已更新");
+  editDialogVisible.value = false;
+  await loadRunners();
+  if (detailVisible.value && activeTab.value === "runner" && runnerDetail.value?.id === editForm.id) {
+    await viewRunner(editForm.id);
+  }
+}
+
+function handleEditSchoolChange() {
+  if (!editForm.schoolId) {
+    return;
+  }
+  const exists = filteredEditCampusOptions.value.some((item) => Number(item.id) === Number(editForm.campusId));
+  if (!exists) {
+    editForm.campusId = undefined;
+  }
+}
+
 function openPunishDialog(row) {
   currentRunnerId.value = row.id;
   punishForm.punishType = "警告";
@@ -418,6 +587,7 @@ async function submitPunish() {
 }
 
 loadSchools();
+loadCampuses();
 loadApplies();
 loadRunners();
 </script>

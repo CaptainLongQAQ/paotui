@@ -233,12 +233,24 @@ const rangeLabel = computed(() =>
       : "近 7 天"
 );
 
+const rangeMetricLabel = computed(() =>
+  filters.value.range === "15d"
+    ? "近15天"
+    : filters.value.range === "30d"
+      ? "近30天"
+      : "近7天"
+);
+
+function getTrendValue(item) {
+  return Number(item?.value ?? item?.count ?? item?.amount ?? 0);
+}
+
 const orderTotal = computed(() =>
-  orderTrend.value.reduce((sum, item) => sum + Number(item.count || 0), 0)
+  orderTrend.value.reduce((sum, item) => sum + getTrendValue(item), 0)
 );
 
 const revenueTotal = computed(() =>
-  revenueTrend.value.reduce((sum, item) => sum + Number(item.amount || 0), 0)
+  revenueTrend.value.reduce((sum, item) => sum + getTrendValue(item), 0)
 );
 
 const metricCards = computed(() => [
@@ -264,9 +276,9 @@ const metricCards = computed(() => [
     tone: "blue",
   },
   {
-    label: "待审核申请",
-    value: formatNumber(overview.value.waitingAuditCount),
-    desc: "跑腿员入驻待审核",
+    label: "总营收额",
+    value: formatMoney(overview.value.totalRevenue),
+    desc: "累计已支付订单营收",
     icon: Bell,
     tone: "orange",
   },
@@ -285,14 +297,14 @@ const metricCards = computed(() => [
     tone: "cyan",
   },
   {
-    label: "近 7 天订单",
+    label: `${rangeMetricLabel.value}订单`,
     value: formatNumber(orderTotal.value),
     desc: "最近周期订单总量",
     icon: Histogram,
     tone: "teal",
   },
   {
-    label: "近 7 天营收",
+    label: `${rangeMetricLabel.value}营收`,
     value: formatMoney(revenueTotal.value),
     desc: "最近周期累计营收",
     icon: Coin,
@@ -317,13 +329,13 @@ const recentActivities = computed(() => {
   const rows = (orderTrend.value || []).slice(-5).reverse();
   return rows.map((item, index) => {
     const sameDayRevenue = revenueTrend.value.find((row) => row.date === item.date);
-    const amount = Number(sameDayRevenue?.amount || 0);
+    const amount = getTrendValue(sameDayRevenue);
     return {
       id: `${item.date}-${index}`,
       title: `${item.date} 订单动态`,
       time: `统计日期：${item.date}`,
       amount: formatMoney(amount),
-      meta: `${formatNumber(item.count)} 单`,
+      meta: `${formatNumber(getTrendValue(item))} 单`,
     };
   });
 });
@@ -367,24 +379,24 @@ function formatNumber(value) {
 function setFallbackData() {
   if (!orderTrend.value.length) {
     orderTrend.value = [
-      { date: "03-05", count: 35 },
-      { date: "03-06", count: 42 },
-      { date: "03-07", count: 38 },
-      { date: "03-08", count: 46 },
-      { date: "03-09", count: 51 },
-      { date: "03-10", count: 48 },
-      { date: "03-11", count: 44 },
+      { date: "03-05", value: 35 },
+      { date: "03-06", value: 42 },
+      { date: "03-07", value: 38 },
+      { date: "03-08", value: 46 },
+      { date: "03-09", value: 51 },
+      { date: "03-10", value: 48 },
+      { date: "03-11", value: 44 },
     ];
   }
   if (!revenueTrend.value.length) {
     revenueTrend.value = [
-      { date: "03-05", amount: 132.5 },
-      { date: "03-06", amount: 168.2 },
-      { date: "03-07", amount: 154.8 },
-      { date: "03-08", amount: 189.7 },
-      { date: "03-09", amount: 205.1 },
-      { date: "03-10", amount: 196.6 },
-      { date: "03-11", amount: 182.4 },
+      { date: "03-05", value: 132.5 },
+      { date: "03-06", value: 168.2 },
+      { date: "03-07", value: 154.8 },
+      { date: "03-08", value: 189.7 },
+      { date: "03-09", value: 205.1 },
+      { date: "03-10", value: 196.6 },
+      { date: "03-11", value: 182.4 },
     ];
   }
   if (!serviceDistribution.value.length) {
@@ -503,7 +515,7 @@ function updateCharts() {
           itemStyle: { color: "#14b8a6" },
           lineStyle: { width: 3, color: "#14b8a6" },
           areaStyle: { color: "rgba(20, 184, 166, 0.18)" },
-          data: orderTrend.value.map((item) => Number(item.count || 0)),
+          data: orderTrend.value.map((item) => getTrendValue(item)),
         },
         {
           name: "营收",
@@ -515,7 +527,7 @@ function updateCharts() {
           itemStyle: { color: "#8b5cf6" },
           lineStyle: { width: 3, color: "#8b5cf6" },
           areaStyle: { color: "rgba(139, 92, 246, 0.14)" },
-          data: revenueTrend.value.map((item) => Number(item.amount || 0)),
+          data: revenueTrend.value.map((item) => getTrendValue(item)),
         },
       ],
     });

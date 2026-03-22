@@ -33,8 +33,12 @@ export const rejectRunnerApply = (id, data) =>
 
 export const getRunnerPage = (params) =>
   request({ url: "/runners", method: "get", params });
+export const getRunnerCampuses = () =>
+  request({ url: "/runners/campuses", method: "get" });
 export const getRunnerDetail = (id) =>
   request({ url: `/runners/${id}`, method: "get" });
+export const updateRunner = (id, data) =>
+  request({ url: `/runners/${id}`, method: "put", data });
 export const updateRunnerServiceStatus = (id, serviceStatus) =>
   request({
     url: `/runners/${id}/service-status`,

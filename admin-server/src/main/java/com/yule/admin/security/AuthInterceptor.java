@@ -1,12 +1,16 @@
 package com.yule.admin.security;
 
 import com.yule.admin.common.BizException;
-import com.yule.admin.store.InMemoryDataStore;
+import com.yule.admin.mapper.auth.AdminAuthMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
@@ -16,7 +20,7 @@ public class AuthInterceptor implements HandlerInterceptor {
     public static final String SESSION_ATTR = "CURRENT_ADMIN_SESSION";
 
     private final AdminTokenService adminTokenService;
-    private final InMemoryDataStore store;
+    private final AdminAuthMapper adminAuthMapper;
     private final List<PermissionRule> permissionRules = List.of(
         new PermissionRule("/api/admin/dashboard", "dashboard:view"),
         new PermissionRule("/api/admin/users", "user:view"),
@@ -42,9 +46,9 @@ public class AuthInterceptor implements HandlerInterceptor {
         new PermissionRule("/api/admin/system", "system:view")
     );
 
-    public AuthInterceptor(AdminTokenService adminTokenService, InMemoryDataStore store) {
+    public AuthInterceptor(AdminTokenService adminTokenService, AdminAuthMapper adminAuthMapper) {
         this.adminTokenService = adminTokenService;
-        this.store = store;
+        this.adminAuthMapper = adminAuthMapper;
     }
 
     @Override
@@ -94,7 +98,7 @@ public class AuthInterceptor implements HandlerInterceptor {
 
     private Set<String> resolvePermissionCodes(Long adminId) {
         Set<String> codes = new LinkedHashSet<>();
-        store.menuListByAdminId(adminId).forEach(menu -> {
+        adminAuthMapper.menuListByAdminId(adminId).forEach(menu -> {
             Object permissionCode = menu.get("permissionCode");
             if (permissionCode != null && !String.valueOf(permissionCode).isBlank()) {
                 codes.add(String.valueOf(permissionCode));
@@ -103,7 +107,15 @@ public class AuthInterceptor implements HandlerInterceptor {
         return codes;
     }
 
-    private record PermissionRule(String prefix, String permissionCode) {
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Accessors(fluent = true)
+    private static class PermissionRule {
+
+        private String prefix;
+        private String permissionCode;
+
         private boolean matches(String uri) {
             return uri != null && uri.startsWith(prefix);
         }

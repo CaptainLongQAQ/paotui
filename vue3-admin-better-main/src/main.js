@@ -21,10 +21,36 @@ if (isDev && typeof window !== "undefined") {
   const shouldIgnoreResizeObserverError = (message) =>
     resizeObserverErrors.some((item) => String(message || "").includes(item));
 
+  if (typeof window.ResizeObserver !== "undefined") {
+    const NativeResizeObserver = window.ResizeObserver;
+    window.ResizeObserver = class extends NativeResizeObserver {
+      constructor(callback) {
+        super((entries, observer) => {
+          window.requestAnimationFrame(() => callback(entries, observer));
+        });
+      }
+    };
+  }
+
+  const rawConsoleError = window.console.error;
+  window.console.error = (...args) => {
+    const message = args
+      .map((item) =>
+        typeof item === "string" ? item : item?.message || String(item)
+      )
+      .join(" ");
+    if (shouldIgnoreResizeObserverError(message)) {
+      return;
+    }
+    rawConsoleError(...args);
+  };
+
   window.addEventListener(
     "error",
     (event) => {
-      if (shouldIgnoreResizeObserverError(event?.message)) {
+      const message = event?.message || event?.error?.message || "";
+      if (shouldIgnoreResizeObserverError(message)) {
+        event.preventDefault();
         event.stopImmediatePropagation();
       }
     },

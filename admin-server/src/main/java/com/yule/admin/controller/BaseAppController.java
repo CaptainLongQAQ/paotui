@@ -1,9 +1,9 @@
 package com.yule.admin.controller;
 
 import com.yule.admin.common.BizException;
+import com.yule.admin.mapper.common.LegacyStoreMapper;
 import com.yule.admin.security.AppAuthInterceptor;
 import com.yule.admin.security.AppSession;
-import com.yule.admin.store.InMemoryDataStore;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Locale;
 import java.util.Map;
@@ -23,16 +23,16 @@ public abstract class BaseAppController {
         return currentSession(request).userId();
     }
 
-    protected Map<String, Object> currentUser(HttpServletRequest request, InMemoryDataStore store) {
+    protected Map<String, Object> currentUser(HttpServletRequest request, LegacyStoreMapper store) {
         return store.getById("usr_user", currentUserId(request), "用户");
     }
 
-    protected Long currentCampusId(HttpServletRequest request, InMemoryDataStore store) {
+    protected Long currentCampusId(HttpServletRequest request, LegacyStoreMapper store) {
         Map<String, Object> user = currentUser(request, store);
         return store.toLong(user.get("campusId"));
     }
 
-    protected Long currentSchoolId(HttpServletRequest request, InMemoryDataStore store) {
+    protected Long currentSchoolId(HttpServletRequest request, LegacyStoreMapper store) {
         Long sessionSchoolId = currentSession(request).schoolId();
         if (sessionSchoolId != null) {
             return sessionSchoolId;
@@ -44,7 +44,7 @@ public abstract class BaseAppController {
         return store.schoolIdByCampusId(campusId);
     }
 
-    protected void requireSchoolCampusSelected(HttpServletRequest request, InMemoryDataStore store) {
+    protected void requireSchoolCampusSelected(HttpServletRequest request, LegacyStoreMapper store) {
         Long schoolId = currentSchoolId(request, store);
         Long campusId = currentCampusId(request, store);
         if (schoolId == null || campusId == null) {
@@ -52,13 +52,13 @@ public abstract class BaseAppController {
         }
     }
 
-    protected void ensureCampusInSchool(InMemoryDataStore store, Long schoolId, Long campusId) {
+    protected void ensureCampusInSchool(LegacyStoreMapper store, Long schoolId, Long campusId) {
         if (schoolId == null || campusId == null || !store.campusBelongsSchool(campusId, schoolId)) {
             throw new BizException(400, "校区不属于当前学校");
         }
     }
 
-    protected Map<String, Object> currentRunnerProfile(HttpServletRequest request, InMemoryDataStore store) {
+    protected Map<String, Object> currentRunnerProfile(HttpServletRequest request, LegacyStoreMapper store) {
         return store.listRunners().stream()
             .filter(item -> Objects.equals(store.toLong(item.get("userId")), currentUserId(request)))
             .filter(item -> active(item, store))
@@ -66,7 +66,7 @@ public abstract class BaseAppController {
             .orElse(null);
     }
 
-    protected Map<String, Object> requireRunnerProfile(HttpServletRequest request, InMemoryDataStore store) {
+    protected Map<String, Object> requireRunnerProfile(HttpServletRequest request, LegacyStoreMapper store) {
         Map<String, Object> profile = currentRunnerProfile(request, store);
         if (profile == null) {
             throw new BizException(400, "当前用户还不是跑腿员");
@@ -74,7 +74,7 @@ public abstract class BaseAppController {
         return profile;
     }
 
-    protected boolean active(Map<String, Object> item, InMemoryDataStore store) {
+    protected boolean active(Map<String, Object> item, LegacyStoreMapper store) {
         Integer status = store.toInt(item.get("status"));
         Integer deleted = store.toInt(item.get("deleted"));
         return (status == null || status == 1) && (deleted == null || deleted == 0);
@@ -84,7 +84,7 @@ public abstract class BaseAppController {
         return bizType == null ? "express" : bizType.trim().toLowerCase(Locale.ROOT);
     }
 
-    protected Map<String, Object> serviceTypeByBizType(InMemoryDataStore store, String bizType) {
+    protected Map<String, Object> serviceTypeByBizType(LegacyStoreMapper store, String bizType) {
         String serviceCode = normalizeBizType(bizType).toUpperCase(Locale.ROOT);
         return store.listServiceTypes().stream()
             .filter(item -> active(item, store))

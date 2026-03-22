@@ -1,9 +1,9 @@
 package com.yule.admin.controller;
 
 import com.yule.admin.common.BizException;
+import com.yule.admin.mapper.common.LegacyStoreMapper;
 import com.yule.admin.security.AdminSession;
 import com.yule.admin.security.AuthInterceptor;
-import com.yule.admin.store.InMemoryDataStore;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -49,7 +49,7 @@ public abstract class BaseAdminController {
         }
     }
 
-    protected List<Long> scopedCampusIds(HttpServletRequest request, InMemoryDataStore store) {
+    protected List<Long> scopedCampusIds(HttpServletRequest request, LegacyStoreMapper store) {
         if (isSuperAdmin(request)) {
             return store.listCampuses().stream().map(item -> store.toLong(item.get("id"))).toList();
         }
@@ -60,11 +60,11 @@ public abstract class BaseAdminController {
         return store.campusIdsBySchoolId(schoolId);
     }
 
-    protected Set<Long> scopedCampusIdSet(HttpServletRequest request, InMemoryDataStore store) {
+    protected Set<Long> scopedCampusIdSet(HttpServletRequest request, LegacyStoreMapper store) {
         return scopedCampusIds(request, store).stream().collect(Collectors.toSet());
     }
 
-    protected Set<Long> resolveCampusScope(HttpServletRequest request, InMemoryDataStore store, Long schoolId) {
+    protected Set<Long> resolveCampusScope(HttpServletRequest request, LegacyStoreMapper store, Long schoolId) {
         if (!isSuperAdmin(request)) {
             return scopedCampusIdSet(request, store);
         }
@@ -78,7 +78,7 @@ public abstract class BaseAdminController {
         return store.campusIdsBySchoolId(schoolId).stream().collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
-    protected boolean inCampusScope(HttpServletRequest request, InMemoryDataStore store, Object campusIdValue) {
+    protected boolean inCampusScope(HttpServletRequest request, LegacyStoreMapper store, Object campusIdValue) {
         Long campusId = store.toLong(campusIdValue);
         if (campusId == null) {
             return isSuperAdmin(request);
@@ -90,13 +90,13 @@ public abstract class BaseAdminController {
         return schoolId != null && store.campusBelongsSchool(campusId, schoolId);
     }
 
-    protected void requireCampusScope(HttpServletRequest request, InMemoryDataStore store, Object campusIdValue, String message) {
+    protected void requireCampusScope(HttpServletRequest request, LegacyStoreMapper store, Object campusIdValue, String message) {
         if (!inCampusScope(request, store, campusIdValue)) {
             throw new BizException(403, message);
         }
     }
 
-    protected Map<String, Object> enrichSchoolCampus(InMemoryDataStore store, Map<String, Object> source) {
+    protected Map<String, Object> enrichSchoolCampus(LegacyStoreMapper store, Map<String, Object> source) {
         Map<String, Object> data = store.cloneRecord(source);
         Long campusId = store.toLong(data.get("campusId"));
         if (campusId == null) {

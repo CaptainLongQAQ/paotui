@@ -2,6 +2,18 @@ const { getRunnerOrderDetail, updateRunnerOrder } = require('../../../services/r
 const { withOrderDisplay, withLogDisplay } = require('../../../utils/view.js')
 const { showSuccess } = require('../../../utils/helpers.js')
 
+function formatTimeline(logs = []) {
+  return logs
+    .map(withLogDisplay)
+    .slice()
+    .reverse()
+    .map((item, index, array) => ({
+      ...item,
+      isLatest: index === 0,
+      isLast: index === array.length - 1
+    }))
+}
+
 Page({
   data: { id: '', detail: null },
   onLoad(options) {
@@ -13,7 +25,7 @@ Page({
   async fetchData() {
     const res = await getRunnerOrderDetail(this.data.id)
     const detail = withOrderDisplay(res.data || {})
-    detail.logs = (detail.logs || []).map(withLogDisplay)
+    detail.logs = formatTimeline(detail.logs || [])
     this.setData({ detail })
   },
   async handleAction(e) {

@@ -1,7 +1,7 @@
 package com.yule.admin.service;
 
 import com.yule.admin.common.BizException;
-import com.yule.admin.store.InMemoryDataStore;
+import com.yule.admin.mapper.common.LegacyStoreMapper;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -20,12 +20,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class PointLotteryService {
 
-    private final InMemoryDataStore store;
+    private final LegacyStoreMapper store;
     private final Map<Long, ReentrantLock> accountLocks = new ConcurrentHashMap<>();
     private final Map<Long, ReentrantLock> activityLocks = new ConcurrentHashMap<>();
     private final Map<String, ReentrantLock> signInLocks = new ConcurrentHashMap<>();
 
-    public PointLotteryService(InMemoryDataStore store) {
+    public PointLotteryService(LegacyStoreMapper store) {
         this.store = store;
     }
 

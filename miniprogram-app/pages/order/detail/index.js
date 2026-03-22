@@ -2,6 +2,19 @@ const { getOrderDetail, getOrderLogs, cancelOrder, confirmOrder } = require('../
 const { withOrderDisplay, withLogDisplay } = require('../../../utils/view.js')
 const { showSuccess, showError, go } = require('../../../utils/helpers.js')
 
+function formatTimeline(logs = []) {
+  const list = logs
+    .map(withLogDisplay)
+    .slice()
+    .reverse()
+    .map((item, index, array) => ({
+      ...item,
+      isLatest: index === 0,
+      isLast: index === array.length - 1
+    }))
+  return list
+}
+
 Page({
   data: {
     id: '',
@@ -19,7 +32,7 @@ Page({
       const result = await Promise.all([getOrderDetail(this.data.id), getOrderLogs(this.data.id)])
       this.setData({
         detail: withOrderDisplay((result[0] && result[0].data) || {}),
-        logs: (((result[1] && result[1].data) || []).map(withLogDisplay))
+        logs: formatTimeline((result[1] && result[1].data) || [])
       })
     } catch (error) {
       showError((error && error.message) || '加载订单详情失败')
